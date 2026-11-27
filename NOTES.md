@@ -59,7 +59,8 @@ stretches instead of building one base. Low-tech, no electricity required.
 - **Tents** and/or a way for colonists to sleep outside without mood penalties.
   Check what Ideology already offers (memes or precepts about sleeping outdoors,
   nomadic or tribal ideoligions) and build on it rather than duplicating it.
-  - The cart and backpack don't see to be able to be placed in a stockpile zone. Like there is no category for them or something.
+- Also, they should LIKE eating around a fire, and DISLIKE eating around a table.
+- The cart and backpack don't see to be able to be placed in a stockpile zone. Like there is no category for them or something.
 
 ## Open questions
 
