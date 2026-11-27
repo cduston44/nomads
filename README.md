@@ -82,6 +82,13 @@ extension. The multipliers themselves live in the XML.
 - **Combat Extended** replaces vanilla's capacity logic with its own, so this mod won't do
   anything under CE.
 
+## Recommended Mods
+- Camping Stuff gets you camping stuff! Tents and a portable stove. There is also Caravan Gear, but that's untested for now.
+
+## Recommended Precepts for Ideaology
+- Nature Primacy (plant specialist for planting in repeated camps)
+- Tree Connection, which forces both Rough Living (gets rid of penalties for sleeping and eating indoors...I think?) and Temperature Tough
+
 ## Tuning
 
 All in `Defs/ThingDefs/NomadGear_Apparel.xml`, no recompile needed:
