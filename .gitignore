@@ -1,0 +1,19 @@
+# Build intermediates
+Source/**/obj/
+Source/**/bin/
+
+# Build output: rebuilt from Source/. Distribute compiled DLLs via
+# GitHub Releases or the Steam Workshop, not in the repo history.
+1.*/Assemblies/*.dll
+1.*/Assemblies/*.pdb
+
+# Machine-specific build settings
+*.local.props
+
+# Editor / OS clutter
+.vs/
+.vscode/
+.idea/
+*.user
+Thumbs.db
+.DS_Store

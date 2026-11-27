@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    A new apparel slot for packs. Backpack and cart both live here, so a pawn can
+    wear one or the other but not both, and neither competes with the vanilla
+    belt slot (shield belts, smokepop packs, etc).
+    drawOrder only matters for items with worn graphics; ours have none.
+  -->
+  <ApparelLayerDef>
+    <defName>NomadPack</defName>
+    <label>pack</label>
+    <drawOrder>650</drawOrder>
+  </ApparelLayerDef>
+
+</Defs>

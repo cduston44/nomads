@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- ===================== BACKPACK ===================== -->
+  <!--
+    Same parent and same material rules as vanilla tribalwear: any Fabric or
+    Leathery stuff, craftable at a crafting spot with no research. In practice
+    that means cloth from cotton, or leather from your first hunt.
+  -->
+  <ThingDef ParentName="ApparelMakeableBase">
+    <defName>NomadGear_Backpack</defName>
+    <label>backpack</label>
+    <description>A sturdy sewn pack with shoulder straps. Spreading a load across the back lets a person carry far more on long journeys than they could in their arms.\n\nIncreases the wearer's carrying mass capacity by 50%.</description>
+    <techLevel>Neolithic</techLevel>
+    <graphicData>
+      <texPath>Things/Item/NomadGear/Backpack</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stuffCategories>
+      <li>Fabric</li>
+      <li>Leathery</li>
+    </stuffCategories>
+    <costStuffCount>40</costStuffCount>
+    <statBases>
+      <WorkToMake>1500</WorkToMake>
+      <MaxHitPoints>100</MaxHitPoints>
+      <Mass>1</Mass>
+      <Flammability>1.0</Flammability>
+      <EquipDelay>2</EquipDelay>
+    </statBases>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <recipeUsers Inherit="False">
+        <li>CraftingSpot</li>
+        <li>HandTailoringBench</li>
+        <li>ElectricTailoringBench</li>
+      </recipeUsers>
+    </recipeMaker>
+    <apparel>
+      <bodyPartGroups>
+        <li>Torso</li>
+      </bodyPartGroups>
+      <layers>
+        <li>NomadPack</li>
+      </layers>
+      <!-- A pawn wearing only a backpack is still naked as far as mood goes. -->
+      <countsAsClothingForNudity>false</countsAsClothingForNudity>
+      <!-- No <tags>: raiders and traders won't spawn wearing these. -->
+    </apparel>
+    <modExtensions>
+      <li Class="NomadGear.CarryCapacityMultiplier">
+        <multiplier>1.5</multiplier>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <!-- ===================== HAND CART ===================== -->
+  <!--
+    Modeled as "apparel" in the pack slot: one human equips it and is the one
+    pulling it. That enforces "one person pulls one cart" for free, since only
+    humanlike pawns can wear apparel. Fixed cost of wood logs, so it's all wood.
+  -->
+  <ThingDef ParentName="ApparelMakeableBase">
+    <defName>NomadGear_HandCart</defName>
+    <label>hand cart</label>
+    <description>A two-wheeled wooden cart with a pulling bar, built without a single nail. One person can haul a remarkable amount over open ground with it.\n\nIncreases the puller's carrying mass capacity to five times normal.</description>
+    <techLevel>Neolithic</techLevel>
+    <graphicData>
+      <texPath>Things/Item/NomadGear/HandCart</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <costList>
+      <WoodLog>80</WoodLog>
+    </costList>
+    <statBases>
+      <WorkToMake>4000</WorkToMake>
+      <MaxHitPoints>150</MaxHitPoints>
+      <Mass>20</Mass>
+      <Flammability>1.0</Flammability>
+      <EquipDelay>3</EquipDelay>
+    </statBases>
+    <recipeMaker>
+      <workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+      <recipeUsers Inherit="False">
+        <li>CraftingSpot</li>
+      </recipeUsers>
+    </recipeMaker>
+    <apparel>
+      <bodyPartGroups>
+        <li>Torso</li>
+      </bodyPartGroups>
+      <layers>
+        <li>NomadPack</li>
+      </layers>
+      <countsAsClothingForNudity>false</countsAsClothingForNudity>
+    </apparel>
+    <!--
+      Optional realism: uncomment to slow the puller down while on a map.
+      (Caravan world-map speed is driven by load, not by this stat.)
+    <equippedStatOffsets>
+      <MoveSpeed>-0.5</MoveSpeed>
+    </equippedStatOffsets>
+    -->
+    <modExtensions>
+      <li Class="NomadGear.CarryCapacityMultiplier">
+        <multiplier>5</multiplier>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+</Defs>

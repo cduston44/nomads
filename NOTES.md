@@ -1,0 +1,66 @@
+# Nomad Gear: development notes
+
+Working notes for whoever works on this mod (Chris, Claude, future contributors).
+README.md is for players; this file is for decisions, test results and plans.
+
+## Goal
+
+Make a fully nomadic colony viable: a group that travels the world map for long
+stretches instead of building one base. Low-tech, no electricity required.
+
+## Design decisions
+
+- **Capacity is changed with a Harmony postfix on `Verse.MassUtility.Capacity`.**
+  Vanilla hardcodes pawn mass capacity as body size × 35 kg; no stat feeds it, so
+  XML alone can't change it. The postfix multiplies the result by the
+  `CarryCapacityMultiplier` extension on any worn apparel. Multipliers live in XML.
+- **Patch arguments are injected by position (`__0`, `__1`), not name**, so a
+  parameter rename in a game update doesn't break the patch.
+- **The hand cart is worn apparel, not a caravan item.** One human wearing it =
+  one human pulling it, for free. It also helps with hauling around camp.
+  Considered and rejected (2026-11-26): a packable cart item that adds caravan
+  capacity per available puller. It would mean patching the caravan-level
+  calculation in `CollectionsMassCalculator`, which runs from several places
+  (formation dialog, moving caravan) that must stay consistent. Revisit if wearing
+  the cart feels wrong in play.
+- **Backpack and cart share a custom `NomadPack` apparel layer**, so they're
+  mutually exclusive and don't compete with the vanilla belt slot (shield belts etc).
+- **Backpack material = tribalwear's rule (Fabric or Leathery).** Earliest sources:
+  cloth from cotton (no research), leather from hunting.
+- **No apparel `tags`** on either item, so raiders and traders don't spawn with them.
+- **Build output is not committed.** `1.7/Assemblies/*.dll` is gitignored;
+  rebuild from `Source/`. Machine paths go in `NomadGear.local.props` (gitignored).
+
+## Test log
+
+### 2026-11-26: first in-game test (RimWorld 1.7)
+- Game needed updating to 1.7 first.
+- Debug log (dev mode) shows `[Nomad Gear] Carry capacity patch applied.` with no red errors.
+  The `drawOrder` field on the custom layer loaded fine.
+- Spawned both items; a colonist can wear the backpack, and the cart is worn the same way.
+- Caravan capacity reflects the multipliers.
+- Both recipes appear in the crafting menu.
+- Build gotchas hit: NuGet's Harmony version string is `3.0.0-rc.8`, not `3.0-rc2`;
+  `-c Release -p:...` needs the space and dash.
+
+## Next up
+
+- [ ] Play a normal start: how hard is it to actually reach backpacks and carts?
+      (cotton or leather, enough wood, crafting time). Adjust costs if needed.
+
+## Ideas backlog
+
+- **Curing / salting station.** No electricity. Workbench whose recipes turn raw meat
+  into long-lasting travel food (long `daysToRotStart`). Mostly XML. Vanilla
+  pemmican is the existing reference point. Ideally light enough to pack.
+- **Foraging plants.** New wild harvestable plants added to biomes. Pure XML.
+- **Campsite.** When a caravan stops for a night or a few days, pawns automatically
+  set up camp and pack it up again on departure. Likely C#; needs design.
+- **Tents** and/or a way for colonists to sleep outside without mood penalties.
+  Check what Ideology already offers (memes or precepts about sleeping outdoors,
+  nomadic or tribal ideoligions) and build on it rather than duplicating it.
+
+## Open questions
+
+- Should a cart slow its puller on the map? (Commented-out `MoveSpeed` offset in the cart Def.)
+- License for the repo, if others will use or build on it.

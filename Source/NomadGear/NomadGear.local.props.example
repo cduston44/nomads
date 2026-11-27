@@ -1,0 +1,10 @@
+<!--
+  Copy this file to NomadGear.local.props (same folder) and edit the path.
+  NomadGear.local.props is gitignored: it's your machine's settings, not the project's.
+  No escaping needed for spaces inside XML.
+-->
+<Project>
+  <PropertyGroup>
+    <RimWorldManaged>/mnt/d/Program Files/Steam/steamapps/common/RimWorld/RimWorldWin64_Data/Managed</RimWorldManaged>
+  </PropertyGroup>
+</Project>
