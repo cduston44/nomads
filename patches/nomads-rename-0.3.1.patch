@@ -1,0 +1,580 @@
+diff --git a/.gitignore b/.gitignore
+index 154bfaf..ca963b2 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -17,3 +17,6 @@ Source/**/bin/
+ *.user
+ Thumbs.db
+ .DS_Store
++
++# Editor backup files
++*~
+diff --git a/About/About.xml b/About/About.xml
+index 1d530aa..966628d 100644
+--- a/About/About.xml
++++ b/About/About.xml
+@@ -1,18 +1,19 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <ModMetaData>
+-  <name>Nomad Gear</name>
++  <name>Nomads</name>
+   <author>Chris</author>
+-  <!-- packageId must be globally unique and contain a dot. Change it if you like, but then never change it again (saves reference it). -->
+-  <packageId>cduston.nomadgear</packageId>
++  <!-- packageId must be globally unique and contain a dot. Saves and mod lists reference it: don't change it again. -->
++  <packageId>cduston.nomads</packageId>
+   <supportedVersions>
+     <li>1.7</li>
+   </supportedVersions>
+-  <description>Backpacks and hand carts for nomadic colonies.
++  <description>Tools for nomadic colonies that live on the move.
+ 
+ Backpack: sewn from any fabric or leather at a crafting spot. Wearer's carrying mass capacity x1.5.
+ Hand cart: built from wood at a crafting spot. Pulled by one person. Puller's carrying mass capacity x5.
++A pawn can use a backpack or a cart, not both (they share the "pack" slot).
+ 
+-A pawn can use a backpack or a cart, not both (they share the "pack" slot).</description>
++Salted meat: meat-only travel food made at a campfire after researching Pemmican. Keeps 70 days.</description>
+   <modDependencies>
+     <li>
+       <packageId>brrainz.harmony</packageId>
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 72884aa..01c1d45 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,5 +1,14 @@
+ # Changelog
+ 
++## 0.3.1 — 2026-11-27
++
++**Breaking:** renamed from Nomad Gear to Nomads. New packageId `cduston.nomads`;
++item defNames are now `Nomads_Backpack` / `Nomads_HandCart`. Backpacks and carts in
++existing saves will disappear. Remove the old `NomadGear` folder from `Mods`.
++
++- Backpack and cart now have an item category, so stockpiles can store them.
++- Builds can now deploy straight into the game's `Mods` folder (`ModDeployDir`).
++
+ ## 0.2.0 — 2026-11-27
+ 
+ - Salted meat: meat-only travel food. Made at a campfire after researching Pemmican;
+diff --git a/Defs/ApparelLayerDefs/NomadGear_Layers.xml b/Defs/ApparelLayerDefs/Nomads_Layers.xml
+similarity index 100%
+rename from Defs/ApparelLayerDefs/NomadGear_Layers.xml
+rename to Defs/ApparelLayerDefs/Nomads_Layers.xml
+diff --git a/Defs/ThingDefs/NomadGear_Apparel.xml b/Defs/ThingDefs/Nomads_Apparel.xml
+similarity index 85%
+rename from Defs/ThingDefs/NomadGear_Apparel.xml
+rename to Defs/ThingDefs/Nomads_Apparel.xml
+index e73a2e7..e82b2f5 100644
+--- a/Defs/ThingDefs/NomadGear_Apparel.xml
++++ b/Defs/ThingDefs/Nomads_Apparel.xml
+@@ -8,12 +8,16 @@
+     that means cloth from cotton, or leather from your first hunt.
+   -->
+   <ThingDef ParentName="ApparelMakeableBase">
+-    <defName>NomadGear_Backpack</defName>
++    <defName>Nomads_Backpack</defName>
+     <label>backpack</label>
+     <description>A sturdy sewn pack with shoulder straps. Spreading a load across the back lets a person carry far more on long journeys than they could in their arms.\n\nIncreases the wearer's carrying mass capacity by 50%.</description>
+     <techLevel>Neolithic</techLevel>
++    <!-- Explicit item category, so stockpile filters can list (and store) it. -->
++    <thingCategories Inherit="False">
++      <li>Apparel</li>
++    </thingCategories>
+     <graphicData>
+-      <texPath>Things/Item/NomadGear/Backpack</texPath>
++      <texPath>Things/Item/Nomads/Backpack</texPath>
+       <graphicClass>Graphic_Single</graphicClass>
+     </graphicData>
+     <stuffCategories>
+@@ -48,7 +52,7 @@
+       <!-- No <tags>: raiders and traders won't spawn wearing these. -->
+     </apparel>
+     <modExtensions>
+-      <li Class="NomadGear.CarryCapacityMultiplier">
++      <li Class="Nomads.CarryCapacityMultiplier">
+         <multiplier>1.5</multiplier>
+       </li>
+     </modExtensions>
+@@ -61,12 +65,16 @@
+     humanlike pawns can wear apparel. Fixed cost of wood logs, so it's all wood.
+   -->
+   <ThingDef ParentName="ApparelMakeableBase">
+-    <defName>NomadGear_HandCart</defName>
++    <defName>Nomads_HandCart</defName>
+     <label>hand cart</label>
+     <description>A two-wheeled wooden cart with a pulling bar, built without a single nail. One person can haul a remarkable amount over open ground with it.\n\nIncreases the puller's carrying mass capacity to five times normal.</description>
+     <techLevel>Neolithic</techLevel>
++    <!-- Explicit item category, so stockpile filters can list (and store) it. -->
++    <thingCategories Inherit="False">
++      <li>Apparel</li>
++    </thingCategories>
+     <graphicData>
+-      <texPath>Things/Item/NomadGear/HandCart</texPath>
++      <texPath>Things/Item/Nomads/HandCart</texPath>
+       <graphicClass>Graphic_Single</graphicClass>
+     </graphicData>
+     <costList>
+@@ -102,7 +110,7 @@
+     </equippedStatOffsets>
+     -->
+     <modExtensions>
+-      <li Class="NomadGear.CarryCapacityMultiplier">
++      <li Class="Nomads.CarryCapacityMultiplier">
+         <multiplier>5</multiplier>
+       </li>
+     </modExtensions>
+diff --git a/NOTES.md b/NOTES.md
+index c06b8b7..40a692e 100644
+--- a/NOTES.md
++++ b/NOTES.md
+@@ -30,7 +30,12 @@ stretches instead of building one base. Low-tech, no electricity required.
+   cloth from cotton (no research), leather from hunting.
+ - **No apparel `tags`** on either item, so raiders and traders don't spawn with them.
+ - **Build output is not committed.** `1.7/Assemblies/*.dll` is gitignored;
+-  rebuild from `Source/`. Machine paths go in `NomadGear.local.props` (gitignored).
++  rebuild from `Source/`. Machine paths go in `Nomads.local.props` (gitignored).
++- **Builds deploy themselves** (2026-11-27). If `ModDeployDir` is set in
++  `Nomads.local.props`, `dotnet build` replaces the game's copy of the mod with the
++  repo's files. Added after salted meat "didn't work" in-game: the most likely cause
++  was a stale copy in `Mods`. The target refuses any folder not ending in `Nomads`,
++  since it deletes the folder first.
+ - **Salted meat = meat-only pemmican** (2026-11-27). Same per-piece stats as vanilla
+   pemmican (0.05 nutrition, MealSimple taste, 70 days to rot), so it behaves the same
+   for mood and caravan food. Recipe: 0.625 meat nutrition → 16 pieces, i.e. 25% more
+@@ -38,9 +43,12 @@ stretches instead of building one base. Low-tech, no electricity required.
+   vanilla Pemmican research (no new research project). Keeps an ingredients list so
+   cannibal/vegetarian/insect-meat rules apply. Human and insect meat are unticked by
+   default on the bill but allowed. Salt itself is abstracted (no salt resource).
+-- **New defs use the `Nomads_` prefix.** The original items are still
+-  `NomadGear_Backpack` / `NomadGear_HandCart` and the C# namespace is still `NomadGear`;
+-  renaming those is pending (it breaks saves, so do it before a long playthrough or never).
++- **Renamed Nomad Gear → Nomads** (2026-11-27, v0.3.1), before any long playthrough:
++  packageId `cduston.nomads`, defNames `Nomads_*`, namespace/assembly/Harmony ID
++  `Nomads`, folders and files. The `NomadPack` apparel layer kept its name (layers
++  aren't stored in saves, and the name is distinctive enough).
++- **Backpack and cart have `thingCategories` Apparel** (explicit, `Inherit="False"`).
++  Without it they had no category, so stockpile filters couldn't list them.
+ - **Tents: use Camping Stuff for now** rather than building our own. It already
+   deploys real walls, roof and floor from a packed bag. If we ever write our own:
+   interior sizes 2×3 and 3×3 (footprints 4×5 and 5×5), wood + fabric/leather, thinner-
+@@ -50,8 +58,11 @@ stretches instead of building one base. Low-tech, no electricity required.
+ 
+ ## Test log
+ 
+-### 2026-11-27
+-- Reseach screen does not show salted meat with pemmican.
++### 2026-11-27: salted meat (v0.2.0)
++- Research screen does not show salted meat with pemmican; no campfire bill either.
++  Old backpack and cart still present.
++- Cause: only the DLL was copied into `Mods`, not the new Defs/Textures. Not a bug in
++  the defs. Fix: the build now deploys the whole mod (v0.3.1). Retest pending.
+ 
+ ### 2026-11-26: first in-game test (RimWorld 1.7)
+ - Game needed updating to 1.7 first.
+@@ -84,7 +95,7 @@ stretches instead of building one base. Low-tech, no electricity required.
+   Check what Ideology already offers (memes or precepts about sleeping outdoors,
+   nomadic or tribal ideoligions) and build on it rather than duplicating it.
+ - Also, they should LIKE eating around a fire, and DISLIKE eating around a table. And sleeping outside?
+-- The cart and backpack don't see to be able to be placed in a stockpile zone. Like there is no category for them or something.
++- ~~The cart and backpack don't see to be able to be placed in a stockpile zone. Like there is no category for them or something.~~ Fixed in 0.3.1 (they had no item category).
+ - What about art? Can we turn the crafting spot into an art station, for producing "native art" that has the same positive properties as regular art but is meant to be carried?
+ - **Recreation?** Nomads don't need recreation!
+ - **Food** is a real problem - Pemmecian must be veggie and meat, but "meals" can be only one or the other. This is just a restatement of the first goal!
+diff --git a/README.md b/README.md
+index fa6ceb1..4ea3c94 100644
+--- a/README.md
++++ b/README.md
+@@ -1,6 +1,6 @@
+-# Nomad Gear (RimWorld 1.7)
++# Nomads (RimWorld 1.7)
+ 
+-Backpacks and hand carts for nomadic colonies.
++Tools for nomadic colonies: carry more, eat on the road.
+ 
+ | Item | Made from | Made at | Effect |
+ |---|---|---|---|
+@@ -15,14 +15,14 @@ and a cart 175 kg. A horse carries 84 kg.
+ ## Layout
+ 
+ ```
+-NomadGear/
++nomads/
+   About/About.xml                  mod metadata; depends on Harmony
+   Defs/ApparelLayerDefs/...        the new "pack" slot
+   Defs/ThingDefs/...               backpack, cart and salted meat definitions (tune numbers here)
+   Defs/RecipeDefs/...              salted meat recipe
+-  Textures/Things/Item/NomadGear/  placeholder 64x64 icons
+-  Source/NomadGear/                C# source + project
+-  1.7/Assemblies/                  compiled NomadGear.dll goes here (created by the build)
++  Textures/Things/Item/Nomads/     placeholder 64x64 icons
++  Source/Nomads/                   C# source + project
++  1.7/Assemblies/                  compiled Nomads.dll goes here (created by the build)
+ ```
+ 
+ RimWorld loads the root folders plus the folder matching the game version (`1.7/`).
+@@ -35,53 +35,59 @@ is a single Harmony postfix: after vanilla computes capacity, it multiplies the
+ result by the `multiplier` of any worn item carrying the `CarryCapacityMultiplier`
+ extension. The multipliers themselves live in the XML.
+ 
+-## Build (WSL)
++## Build and deploy (WSL)
+ 
+ 1. Install the .NET 10 SDK (see Microsoft's "Install .NET on Ubuntu" page).
+-2. You need to find the fold that holds the game's DLLs (Windows drives are under `/mnt/c`, `/mnt/d`, ...):
++2. Find the folder that holds the game's DLLs (Windows drives are under `/mnt/c`, `/mnt/d`, ...):
+    ```
+    find "/mnt/d/Program Files/Steam/steamapps/common/RimWorld" -name Assembly-CSharp.dll
+    ```
+-3. Tell the build where that is. Copy `Source/NomadGear/NomadGear.local.props.example`
+-   to `NomadGear.local.props` in the same folder and edit the path. That file is
+-   gitignored, so your local path never gets committed.
++   On 1.7 this is not the old Unity-era `RimWorldWin64_Data/Managed` folder.
++3. Copy `Source/Nomads/Nomads.local.props.example` to `Nomads.local.props` in the same
++   folder and set two paths:
++   - `RimWorldManaged`: the folder from step 2.
++   - `ModDeployDir` (optional): where the game loads the mod from, e.g.
++     `.../RimWorld/Mods/Nomads`. The name must end in `Nomads`.
++
++   That file is gitignored, so your paths never get committed.
+ 4. Build:
+    ```
+-   cd Source/NomadGear
++   cd Source/Nomads
+    dotnet build -c Release
+    ```
+-   This writes `1.7/Assemblies/NomadGear.dll`. (Instead of step 3, you can pass
+-   `-p:RimWorldManaged=/path/to/Managed` on the command line. Note the space before `-p`.)
++   This writes `1.7/Assemblies/Nomads.dll`. If `ModDeployDir` is set, it then **replaces**
++   that folder with the repo's current files (XML, textures, DLL), so the game never
++   runs a stale copy. For XML-only changes you can skip compiling:
++   ```
++   dotnet msbuild -t:DeployToRimWorld
++   ```
+ 
+ ## Install
+ 
+ 1. Subscribe to **Harmony** on the Steam Workshop.
+-2. Copy the whole `NomadGear` folder into the game's `Mods` folder, e.g.
+-   `/mnt/d/Program\ Files/Steam/steamapps/common/RimWorld/Mods/`.
+-   (`Source/`, `.git/` and the notes are harmless to include.) To update an existing
+-   copy after a rebuild:
+-   ```
+-   rsync -a --delete --exclude .git --exclude Source ./ "/path/to/RimWorld/Mods/NomadGear/"
+-   ```
+-3. In the mod list, enable Harmony first and Nomad Gear after it.
++2. Get the mod into the game's `Mods` folder: either let the build deploy it (above), or copy
++   the repo folder there by hand, naming it `Nomads`. (`Source/` and the notes are harmless
++   to include.)
++3. In the mod list, enable Harmony first and Nomads after it.
+ 
+ ## Test
+ 
+ 1. Options → enable Development mode. Start a game.
+-2. Check the log (dev-mode button, or `Logs/Player.log`) for
+-   `[Nomad Gear] Carry capacity patch applied.` and for any red errors mentioning NomadGear.
+-3. Dev tools → "Spawn thing" → `NomadGear_Backpack`, then `NomadGear_HandCart`.
+-   Have a colonist wear one.
++2. Check the debug log for `[Nomads] Carry capacity patch applied.` and for any red errors
++   mentioning Nomads.
++3. Dev tools → "Spawn thing" → `Nomads_Backpack`, then `Nomads_HandCart`. Have a colonist wear one.
+ 4. Select the colonist → Gear tab. Mass capacity should read 52.5 kg (backpack) or 175 kg (cart).
+    Hover the number to see the multiplier line.
+ 5. Form a caravan and confirm the capacity total in the dialog.
+-6. Check the bills at a crafting spot: both items should be listed.
++6. Stockpile filters should list both items under Apparel.
++7. After researching Pemmican: a campfire's bills include "make salted meat".
++   Dev tools can spawn `Nomads_SaltedMeat` directly.
+ 
+ ## Compatibility
+ 
+ - Requires Harmony. Built against `Lib.Harmony 3.0.0-rc.8` (compile-time only).
+-- **Combat Extended** replaces vanilla's capacity logic with its own, so this mod won't do
+-  anything under CE.
++- **Combat Extended** replaces vanilla's capacity logic with its own, so the capacity
++  part of this mod won't do anything under CE.
+ 
+ ## Recommended Mods
+ - Camping Stuff gets you camping stuff! Tents and a portable stove. There is also Caravan Gear, but that's untested for now.
+@@ -92,11 +98,10 @@ extension. The multipliers themselves live in the XML.
+ 
+ ## Tuning
+ 
+-All in `Defs/ThingDefs/NomadGear_Apparel.xml`, no recompile needed:
+-- `<multiplier>`: the capacity factor
+-- `costStuffCount` / `costList`: material cost
+-- `WorkToMake`: build time
+-- The commented-out `MoveSpeed` offset on the cart, if you want pulling a cart to slow you down
++No recompile needed for any of these; redeploy with `dotnet msbuild -t:DeployToRimWorld`.
++- `Defs/ThingDefs/Nomads_Apparel.xml`: `<multiplier>` (capacity factor), `costStuffCount` /
++  `costList` (materials), `WorkToMake`, and the commented-out `MoveSpeed` offset on the cart.
++- `Defs/RecipeDefs/Nomads_Recipes.xml`: salted meat's meat cost (`<count>`) and output.
+ 
+ ## Building for 1.6 instead
+ 
+diff --git a/Source/NomadGear/NomadGear.csproj b/Source/NomadGear/NomadGear.csproj
+deleted file mode 100644
+index 8cbb678..0000000
+--- a/Source/NomadGear/NomadGear.csproj
++++ /dev/null
+@@ -1,57 +0,0 @@
+-<Project Sdk="Microsoft.NET.Sdk">
+-
+-  <!--
+-    Machine-specific settings (where YOUR RimWorld install lives) go in
+-    NomadGear.local.props next to this file. That file is gitignored, so each
+-    person who builds the mod keeps their own copy. See NomadGear.local.props.example.
+-  -->
+-  <Import Project="NomadGear.local.props" Condition="Exists('NomadGear.local.props')" />
+-
+-  <PropertyGroup>
+-    <TargetFramework>net10.0</TargetFramework>
+-    <AssemblyName>NomadGear</AssemblyName>
+-    <RootNamespace>NomadGear</RootNamespace>
+-    <ImplicitUsings>disable</ImplicitUsings>
+-    <Nullable>disable</Nullable>
+-
+-    <!-- Build straight into the mod's version folder: NomadGear/1.7/Assemblies/NomadGear.dll -->
+-    <OutputPath>../../1.7/Assemblies/</OutputPath>
+-    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+-    <GenerateDependencyFile>false</GenerateDependencyFile>
+-    <DebugType>none</DebugType>
+-
+-    <!--
+-      Folder containing Assembly-CSharp.dll (e.g. .../RimWorld/RimWorldWin64_Data/Managed).
+-      Set it in NomadGear.local.props, or on the command line with
+-        dotnet build -c Release -p:RimWorldManaged="/path/to/Managed"
+-      This placeholder only applies if neither was given.
+-    -->
+-    <RimWorldManaged Condition="'$(RimWorldManaged)' == ''">SET_RimWorldManaged_IN_NomadGear.local.props</RimWorldManaged>
+-  </PropertyGroup>
+-
+-  <!-- Game assemblies: compile against them, but never copy them into the mod (Private=false). -->
+-  <ItemGroup>
+-    <Reference Include="Assembly-CSharp">
+-      <HintPath>$(RimWorldManaged)/Assembly-CSharp.dll</HintPath>
+-      <Private>false</Private>
+-    </Reference>
+-    <Reference Include="UnityStubs">
+-      <HintPath>$(RimWorldManaged)/UnityStubs.dll</HintPath>
+-      <Private>false</Private>
+-    </Reference>
+-    <Reference Include="Waylith">
+-      <HintPath>$(RimWorldManaged)/Waylith.dll</HintPath>
+-      <Private>false</Private>
+-    </Reference>
+-  </ItemGroup>
+-
+-  <!--
+-    Harmony: compile against it, but don't ship 0Harmony.dll. The Harmony mod
+-    from the Workshop provides it at runtime (ExcludeAssets="runtime").
+-    NuGet names Harmony 3 prereleases "3.0.0-rc.N" (with a dot).
+-  -->
+-  <ItemGroup>
+-    <PackageReference Include="Lib.Harmony" Version="3.0.0-rc.8" ExcludeAssets="runtime" />
+-  </ItemGroup>
+-
+-</Project>
+diff --git a/Source/NomadGear/NomadGear.local.props.example b/Source/NomadGear/NomadGear.local.props.example
+deleted file mode 100644
+index 3cd237d..0000000
+--- a/Source/NomadGear/NomadGear.local.props.example
++++ /dev/null
+@@ -1,10 +0,0 @@
+-<!--
+-  Copy this file to NomadGear.local.props (same folder) and edit the path.
+-  NomadGear.local.props is gitignored: it's your machine's settings, not the project's.
+-  No escaping needed for spaces inside XML.
+--->
+-<Project>
+-  <PropertyGroup>
+-    <RimWorldManaged>/mnt/d/Program Files/Steam/steamapps/common/RimWorld/RimWorldWin64_Data/Managed</RimWorldManaged>
+-  </PropertyGroup>
+-</Project>
+diff --git a/Source/NomadGear/NomadGear.local.props~ b/Source/NomadGear/NomadGear.local.props~
+deleted file mode 100644
+index 3cd237d..0000000
+--- a/Source/NomadGear/NomadGear.local.props~
++++ /dev/null
+@@ -1,10 +0,0 @@
+-<!--
+-  Copy this file to NomadGear.local.props (same folder) and edit the path.
+-  NomadGear.local.props is gitignored: it's your machine's settings, not the project's.
+-  No escaping needed for spaces inside XML.
+--->
+-<Project>
+-  <PropertyGroup>
+-    <RimWorldManaged>/mnt/d/Program Files/Steam/steamapps/common/RimWorld/RimWorldWin64_Data/Managed</RimWorldManaged>
+-  </PropertyGroup>
+-</Project>
+diff --git a/Source/NomadGear/NomadGear.cs b/Source/Nomads/Nomads.cs
+similarity index 90%
+rename from Source/NomadGear/NomadGear.cs
+rename to Source/Nomads/Nomads.cs
+index 05dcfb1..1f41104 100644
+--- a/Source/NomadGear/NomadGear.cs
++++ b/Source/Nomads/Nomads.cs
+@@ -4,15 +4,15 @@ using HarmonyLib;
+ using RimWorld;
+ using Verse;
+ 
+-namespace NomadGear
++namespace Nomads
+ {
+     // ------------------------------------------------------------------
+     // 1. The data hook.
+     //
+     // A DefModExtension is a blob of extra fields you can hang on any Def
+-    // from XML. In NomadGear_Apparel.xml each item carries:
++    // from XML. In Nomads_Apparel.xml each item carries:
+     //
+-    //   <li Class="NomadGear.CarryCapacityMultiplier">
++    //   <li Class="Nomads.CarryCapacityMultiplier">
+     //     <multiplier>1.5</multiplier>
+     //   </li>
+     //
+@@ -83,13 +83,13 @@ namespace NomadGear
+     // apply it. (Harmony 3 wants the assembly passed explicitly.)
+     // ------------------------------------------------------------------
+     [StaticConstructorOnStartup]
+-    public static class NomadGearStartup
++    public static class NomadsStartup
+     {
+-        static NomadGearStartup()
++        static NomadsStartup()
+         {
+-            Harmony harmony = new Harmony("cduston.nomadgear");
++            Harmony harmony = new Harmony("cduston.nomads");
+             harmony.PatchAll(Assembly.GetExecutingAssembly());
+-            Log.Message("[Nomad Gear] Carry capacity patch applied.");
++            Log.Message("[Nomads] Carry capacity patch applied.");
+         }
+     }
+ }
+diff --git a/Source/Nomads/Nomads.csproj b/Source/Nomads/Nomads.csproj
+new file mode 100644
+index 0000000..50cd5f3
+--- /dev/null
++++ b/Source/Nomads/Nomads.csproj
+@@ -0,0 +1,85 @@
++<Project Sdk="Microsoft.NET.Sdk">
++
++  <!--
++    Machine-specific settings (where YOUR RimWorld install lives) go in
++    Nomads.local.props next to this file. That file is gitignored, so each
++    person who builds the mod keeps their own copy. See Nomads.local.props.example.
++  -->
++  <Import Project="Nomads.local.props" Condition="Exists('Nomads.local.props')" />
++
++  <PropertyGroup>
++    <TargetFramework>net10.0</TargetFramework>
++    <AssemblyName>Nomads</AssemblyName>
++    <RootNamespace>Nomads</RootNamespace>
++    <ImplicitUsings>disable</ImplicitUsings>
++    <Nullable>disable</Nullable>
++
++    <!-- Build straight into the mod's version folder: <repo>/1.7/Assemblies/Nomads.dll -->
++    <OutputPath>../../1.7/Assemblies/</OutputPath>
++    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
++    <GenerateDependencyFile>false</GenerateDependencyFile>
++    <DebugType>none</DebugType>
++
++    <!--
++      Folder containing Assembly-CSharp.dll (e.g. .../RimWorld/RimWorldWin64_Data/Managed).
++      Set it in Nomads.local.props, or on the command line with
++        dotnet build -c Release -p:RimWorldManaged="/path/to/Managed"
++      This placeholder only applies if neither was given.
++    -->
++    <RimWorldManaged Condition="'$(RimWorldManaged)' == ''">SET_RimWorldManaged_IN_Nomads.local.props</RimWorldManaged>
++
++    <!-- The repo root (two levels up from this file), normalized to an absolute path. -->
++    <ModRoot>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../../'))</ModRoot>
++  </PropertyGroup>
++
++  <!-- Game assemblies: compile against them, but never copy them into the mod (Private=false). -->
++  <ItemGroup>
++    <Reference Include="Assembly-CSharp">
++      <HintPath>$(RimWorldManaged)/Assembly-CSharp.dll</HintPath>
++      <Private>false</Private>
++    </Reference>
++    <Reference Include="UnityStubs">
++      <HintPath>$(RimWorldManaged)/UnityStubs.dll</HintPath>
++      <Private>false</Private>
++    </Reference>
++    <Reference Include="Waylith">
++      <HintPath>$(RimWorldManaged)/Waylith.dll</HintPath>
++      <Private>false</Private>
++    </Reference>
++  </ItemGroup>
++
++  <!--
++    Harmony: compile against it, but don't ship 0Harmony.dll. The Harmony mod
++    from the Workshop provides it at runtime (ExcludeAssets="runtime").
++    NuGet names Harmony 3 prereleases "3.0.0-rc.N" (with a dot).
++  -->
++  <ItemGroup>
++    <PackageReference Include="Lib.Harmony" Version="3.0.0-rc.8" ExcludeAssets="runtime" />
++  </ItemGroup>
++
++  <!--
++    DEPLOY: after every successful build, replace the game's copy of the mod with
++    the repo's current files (XML, textures, the fresh DLL), so the game never runs
++    a stale copy.
++
++    Only runs if ModDeployDir is set (in Nomads.local.props), e.g.
++      /mnt/d/Program Files/Steam/steamapps/common/RimWorld/Mods/Nomads
++    Safety check: the folder name must end in "Nomads", because the target deletes
++    that folder before copying. That way a typo can never wipe the whole Mods folder.
++
++    To deploy XML-only changes without recompiling:  dotnet msbuild -t:DeployToRimWorld
++  -->
++  <Target Name="DeployToRimWorld" AfterTargets="Build" Condition="'$(ModDeployDir)' != ''">
++    <Error Condition="!$(ModDeployDir.TrimEnd('/').EndsWith('Nomads'))"
++           Text="ModDeployDir must be the mod's own folder ending in 'Nomads' (got '$(ModDeployDir)')." />
++    <ItemGroup>
++      <ModFiles Include="$(ModRoot)**/*"
++                Exclude="$(ModRoot).git/**;$(ModRoot)Source/**;$(ModRoot).gitignore;$(ModRoot)patches/**" />
++    </ItemGroup>
++    <RemoveDir Directories="$(ModDeployDir)" />
++    <Copy SourceFiles="@(ModFiles)"
++          DestinationFiles="@(ModFiles->'$(ModDeployDir)/%(RecursiveDir)%(Filename)%(Extension)')" />
++    <Message Importance="high" Text="Deployed @(ModFiles->Count()) files to $(ModDeployDir)" />
++  </Target>
++
++</Project>
+diff --git a/Source/Nomads/Nomads.local.props.example b/Source/Nomads/Nomads.local.props.example
+new file mode 100644
+index 0000000..82f29f7
+--- /dev/null
++++ b/Source/Nomads/Nomads.local.props.example
+@@ -0,0 +1,22 @@
++<!--
++  Copy this file to Nomads.local.props (same folder) and edit the paths.
++  Nomads.local.props is gitignored: it's your machine's settings, not the project's.
++  No escaping needed for spaces inside XML.
++-->
++<Project>
++  <PropertyGroup>
++    <!--
++      Folder containing Assembly-CSharp.dll. Find it with:
++        find "/mnt/d/Program Files/Steam/steamapps/common/RimWorld" -name Assembly-CSharp.dll
++      (On 1.7 it is NOT the old Unity-era RimWorldWin64_Data/Managed folder.)
++    -->
++    <RimWorldManaged>/mnt/d/Program Files/Steam/steamapps/common/RimWorld/EDIT_ME</RimWorldManaged>
++
++    <!--
++      Optional: where the game loads this mod from. If set, every build replaces
++      that folder with the repo's current files. Must end in "Nomads".
++      Leave it out to deploy by hand instead.
++    -->
++    <ModDeployDir>/mnt/d/Program Files/Steam/steamapps/common/RimWorld/Mods/Nomads</ModDeployDir>
++  </PropertyGroup>
++</Project>
+diff --git a/Textures/Things/Item/NomadGear/Backpack.png b/Textures/Things/Item/Nomads/Backpack.png
+similarity index 100%
+rename from Textures/Things/Item/NomadGear/Backpack.png
+rename to Textures/Things/Item/Nomads/Backpack.png
+diff --git a/Textures/Things/Item/NomadGear/HandCart.png b/Textures/Things/Item/Nomads/HandCart.png
+similarity index 100%
+rename from Textures/Things/Item/NomadGear/HandCart.png
+rename to Textures/Things/Item/Nomads/HandCart.png

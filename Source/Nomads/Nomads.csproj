@@ -1,0 +1,85 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Machine-specific settings (where YOUR RimWorld install lives) go in
+    Nomads.local.props next to this file. That file is gitignored, so each
+    person who builds the mod keeps their own copy. See Nomads.local.props.example.
+  -->
+  <Import Project="Nomads.local.props" Condition="Exists('Nomads.local.props')" />
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Nomads</AssemblyName>
+    <RootNamespace>Nomads</RootNamespace>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+
+    <!-- Build straight into the mod's version folder: <repo>/1.7/Assemblies/Nomads.dll -->
+    <OutputPath>../../1.7/Assemblies/</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <DebugType>none</DebugType>
+
+    <!--
+      Folder containing Assembly-CSharp.dll (e.g. .../RimWorld/RimWorldWin64_Data/Managed).
+      Set it in Nomads.local.props, or on the command line with
+        dotnet build -c Release -p:RimWorldManaged="/path/to/Managed"
+      This placeholder only applies if neither was given.
+    -->
+    <RimWorldManaged Condition="'$(RimWorldManaged)' == ''">SET_RimWorldManaged_IN_Nomads.local.props</RimWorldManaged>
+
+    <!-- The repo root (two levels up from this file), normalized to an absolute path. -->
+    <ModRoot>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../../'))</ModRoot>
+  </PropertyGroup>
+
+  <!-- Game assemblies: compile against them, but never copy them into the mod (Private=false). -->
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp">
+      <HintPath>$(RimWorldManaged)/Assembly-CSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityStubs">
+      <HintPath>$(RimWorldManaged)/UnityStubs.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Waylith">
+      <HintPath>$(RimWorldManaged)/Waylith.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!--
+    Harmony: compile against it, but don't ship 0Harmony.dll. The Harmony mod
+    from the Workshop provides it at runtime (ExcludeAssets="runtime").
+    NuGet names Harmony 3 prereleases "3.0.0-rc.N" (with a dot).
+  -->
+  <ItemGroup>
+    <PackageReference Include="Lib.Harmony" Version="3.0.0-rc.8" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <!--
+    DEPLOY: after every successful build, replace the game's copy of the mod with
+    the repo's current files (XML, textures, the fresh DLL), so the game never runs
+    a stale copy.
+
+    Only runs if ModDeployDir is set (in Nomads.local.props), e.g.
+      /mnt/d/Program Files/Steam/steamapps/common/RimWorld/Mods/Nomads
+    Safety check: the folder name must end in "Nomads", because the target deletes
+    that folder before copying. That way a typo can never wipe the whole Mods folder.
+
+    To deploy XML-only changes without recompiling:  dotnet msbuild -t:DeployToRimWorld
+  -->
+  <Target Name="DeployToRimWorld" AfterTargets="Build" Condition="'$(ModDeployDir)' != ''">
+    <Error Condition="!$(ModDeployDir.TrimEnd('/').EndsWith('Nomads'))"
+           Text="ModDeployDir must be the mod's own folder ending in 'Nomads' (got '$(ModDeployDir)')." />
+    <ItemGroup>
+      <ModFiles Include="$(ModRoot)**/*"
+                Exclude="$(ModRoot).git/**;$(ModRoot)Source/**;$(ModRoot).gitignore;$(ModRoot)patches/**" />
+    </ItemGroup>
+    <RemoveDir Directories="$(ModDeployDir)" />
+    <Copy SourceFiles="@(ModFiles)"
+          DestinationFiles="@(ModFiles->'$(ModDeployDir)/%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Message Importance="high" Text="Deployed @(ModFiles->Count()) files to $(ModDeployDir)" />
+  </Target>
+
+</Project>

@@ -1,0 +1,22 @@
+<!--
+  Copy this file to Nomads.local.props (same folder) and edit the paths.
+  Nomads.local.props is gitignored: it's your machine's settings, not the project's.
+  No escaping needed for spaces inside XML.
+-->
+<Project>
+  <PropertyGroup>
+    <!--
+      Folder containing Assembly-CSharp.dll. Find it with:
+        find "/mnt/d/Program Files/Steam/steamapps/common/RimWorld" -name Assembly-CSharp.dll
+      (On 1.7 it is NOT the old Unity-era RimWorldWin64_Data/Managed folder.)
+    -->
+    <RimWorldManaged>/mnt/d/Program Files/Steam/steamapps/common/RimWorld/EDIT_ME</RimWorldManaged>
+
+    <!--
+      Optional: where the game loads this mod from. If set, every build replaces
+      that folder with the repo's current files. Must end in "Nomads".
+      Leave it out to deploy by hand instead.
+    -->
+    <ModDeployDir>/mnt/d/Program Files/Steam/steamapps/common/RimWorld/Mods/Nomads</ModDeployDir>
+  </PropertyGroup>
+</Project>

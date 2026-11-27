@@ -17,3 +17,6 @@ Source/**/bin/
 *.user
 Thumbs.db
 .DS_Store
+
+# Editor backup files
+*~

@@ -1,6 +1,6 @@
-# Nomad Gear (RimWorld 1.7)
+# Nomads (RimWorld 1.7)
 
-Backpacks and hand carts for nomadic colonies.
+Tools for nomadic colonies: carry more, eat on the road.
 
 | Item | Made from | Made at | Effect |
 |---|---|---|---|
@@ -15,14 +15,14 @@ and a cart 175 kg. A horse carries 84 kg.
 ## Layout
 
 ```
-NomadGear/
+nomads/
   About/About.xml                  mod metadata; depends on Harmony
   Defs/ApparelLayerDefs/...        the new "pack" slot
   Defs/ThingDefs/...               backpack, cart and salted meat definitions (tune numbers here)
   Defs/RecipeDefs/...              salted meat recipe
-  Textures/Things/Item/NomadGear/  placeholder 64x64 icons
-  Source/NomadGear/                C# source + project
-  1.7/Assemblies/                  compiled NomadGear.dll goes here (created by the build)
+  Textures/Things/Item/Nomads/     placeholder 64x64 icons
+  Source/Nomads/                   C# source + project
+  1.7/Assemblies/                  compiled Nomads.dll goes here (created by the build)
 ```
 
 RimWorld loads the root folders plus the folder matching the game version (`1.7/`).
@@ -35,53 +35,59 @@ is a single Harmony postfix: after vanilla computes capacity, it multiplies the
 result by the `multiplier` of any worn item carrying the `CarryCapacityMultiplier`
 extension. The multipliers themselves live in the XML.
 
-## Build (WSL)
+## Build and deploy (WSL)
 
 1. Install the .NET 10 SDK (see Microsoft's "Install .NET on Ubuntu" page).
-2. You need to find the fold that holds the game's DLLs (Windows drives are under `/mnt/c`, `/mnt/d`, ...):
+2. Find the folder that holds the game's DLLs (Windows drives are under `/mnt/c`, `/mnt/d`, ...):
    ```
    find "/mnt/d/Program Files/Steam/steamapps/common/RimWorld" -name Assembly-CSharp.dll
    ```
-3. Tell the build where that is. Copy `Source/NomadGear/NomadGear.local.props.example`
-   to `NomadGear.local.props` in the same folder and edit the path. That file is
-   gitignored, so your local path never gets committed.
+   On 1.7 this is not the old Unity-era `RimWorldWin64_Data/Managed` folder.
+3. Copy `Source/Nomads/Nomads.local.props.example` to `Nomads.local.props` in the same
+   folder and set two paths:
+   - `RimWorldManaged`: the folder from step 2.
+   - `ModDeployDir` (optional): where the game loads the mod from, e.g.
+     `.../RimWorld/Mods/Nomads`. The name must end in `Nomads`.
+
+   That file is gitignored, so your paths never get committed.
 4. Build:
    ```
-   cd Source/NomadGear
+   cd Source/Nomads
    dotnet build -c Release
    ```
-   This writes `1.7/Assemblies/NomadGear.dll`. (Instead of step 3, you can pass
-   `-p:RimWorldManaged=/path/to/Managed` on the command line. Note the space before `-p`.)
+   This writes `1.7/Assemblies/Nomads.dll`. If `ModDeployDir` is set, it then **replaces**
+   that folder with the repo's current files (XML, textures, DLL), so the game never
+   runs a stale copy. For XML-only changes you can skip compiling:
+   ```
+   dotnet msbuild -t:DeployToRimWorld
+   ```
 
 ## Install
 
 1. Subscribe to **Harmony** on the Steam Workshop.
-2. Copy the whole `NomadGear` folder into the game's `Mods` folder, e.g.
-   `/mnt/d/Program\ Files/Steam/steamapps/common/RimWorld/Mods/`.
-   (`Source/`, `.git/` and the notes are harmless to include.) To update an existing
-   copy after a rebuild:
-   ```
-   rsync -a --delete --exclude .git --exclude Source ./ "/path/to/RimWorld/Mods/NomadGear/"
-   ```
-3. In the mod list, enable Harmony first and Nomad Gear after it.
+2. Get the mod into the game's `Mods` folder: either let the build deploy it (above), or copy
+   the repo folder there by hand, naming it `Nomads`. (`Source/` and the notes are harmless
+   to include.)
+3. In the mod list, enable Harmony first and Nomads after it.
 
 ## Test
 
 1. Options → enable Development mode. Start a game.
-2. Check the log (dev-mode button, or `Logs/Player.log`) for
-   `[Nomad Gear] Carry capacity patch applied.` and for any red errors mentioning NomadGear.
-3. Dev tools → "Spawn thing" → `NomadGear_Backpack`, then `NomadGear_HandCart`.
-   Have a colonist wear one.
+2. Check the debug log for `[Nomads] Carry capacity patch applied.` and for any red errors
+   mentioning Nomads.
+3. Dev tools → "Spawn thing" → `Nomads_Backpack`, then `Nomads_HandCart`. Have a colonist wear one.
 4. Select the colonist → Gear tab. Mass capacity should read 52.5 kg (backpack) or 175 kg (cart).
    Hover the number to see the multiplier line.
 5. Form a caravan and confirm the capacity total in the dialog.
-6. Check the bills at a crafting spot: both items should be listed.
+6. Stockpile filters should list both items under Apparel.
+7. After researching Pemmican: a campfire's bills include "make salted meat".
+   Dev tools can spawn `Nomads_SaltedMeat` directly.
 
 ## Compatibility
 
 - Requires Harmony. Built against `Lib.Harmony 3.0.0-rc.8` (compile-time only).
-- **Combat Extended** replaces vanilla's capacity logic with its own, so this mod won't do
-  anything under CE.
+- **Combat Extended** replaces vanilla's capacity logic with its own, so the capacity
+  part of this mod won't do anything under CE.
 
 ## Recommended Mods
 - Camping Stuff gets you camping stuff! Tents and a portable stove. There is also Caravan Gear, but that's untested for now.
@@ -92,11 +98,10 @@ extension. The multipliers themselves live in the XML.
 
 ## Tuning
 
-All in `Defs/ThingDefs/NomadGear_Apparel.xml`, no recompile needed:
-- `<multiplier>`: the capacity factor
-- `costStuffCount` / `costList`: material cost
-- `WorkToMake`: build time
-- The commented-out `MoveSpeed` offset on the cart, if you want pulling a cart to slow you down
+No recompile needed for any of these; redeploy with `dotnet msbuild -t:DeployToRimWorld`.
+- `Defs/ThingDefs/Nomads_Apparel.xml`: `<multiplier>` (capacity factor), `costStuffCount` /
+  `costList` (materials), `WorkToMake`, and the commented-out `MoveSpeed` offset on the cart.
+- `Defs/RecipeDefs/Nomads_Recipes.xml`: salted meat's meat cost (`<count>`) and output.
 
 ## Building for 1.6 instead
 

@@ -30,7 +30,12 @@ stretches instead of building one base. Low-tech, no electricity required.
   cloth from cotton (no research), leather from hunting.
 - **No apparel `tags`** on either item, so raiders and traders don't spawn with them.
 - **Build output is not committed.** `1.7/Assemblies/*.dll` is gitignored;
-  rebuild from `Source/`. Machine paths go in `NomadGear.local.props` (gitignored).
+  rebuild from `Source/`. Machine paths go in `Nomads.local.props` (gitignored).
+- **Builds deploy themselves** (2026-11-27). If `ModDeployDir` is set in
+  `Nomads.local.props`, `dotnet build` replaces the game's copy of the mod with the
+  repo's files. Added after salted meat "didn't work" in-game: the most likely cause
+  was a stale copy in `Mods`. The target refuses any folder not ending in `Nomads`,
+  since it deletes the folder first.
 - **Salted meat = meat-only pemmican** (2026-11-27). Same per-piece stats as vanilla
   pemmican (0.05 nutrition, MealSimple taste, 70 days to rot), so it behaves the same
   for mood and caravan food. Recipe: 0.625 meat nutrition → 16 pieces, i.e. 25% more
@@ -38,9 +43,12 @@ stretches instead of building one base. Low-tech, no electricity required.
   vanilla Pemmican research (no new research project). Keeps an ingredients list so
   cannibal/vegetarian/insect-meat rules apply. Human and insect meat are unticked by
   default on the bill but allowed. Salt itself is abstracted (no salt resource).
-- **New defs use the `Nomads_` prefix.** The original items are still
-  `NomadGear_Backpack` / `NomadGear_HandCart` and the C# namespace is still `NomadGear`;
-  renaming those is pending (it breaks saves, so do it before a long playthrough or never).
+- **Renamed Nomad Gear → Nomads** (2026-11-27, v0.3.1), before any long playthrough:
+  packageId `cduston.nomads`, defNames `Nomads_*`, namespace/assembly/Harmony ID
+  `Nomads`, folders and files. The `NomadPack` apparel layer kept its name (layers
+  aren't stored in saves, and the name is distinctive enough).
+- **Backpack and cart have `thingCategories` Apparel** (explicit, `Inherit="False"`).
+  Without it they had no category, so stockpile filters couldn't list them.
 - **Tents: use Camping Stuff for now** rather than building our own. It already
   deploys real walls, roof and floor from a packed bag. If we ever write our own:
   interior sizes 2×3 and 3×3 (footprints 4×5 and 5×5), wood + fabric/leather, thinner-
@@ -50,8 +58,11 @@ stretches instead of building one base. Low-tech, no electricity required.
 
 ## Test log
 
-### 2026-11-27
-- Reseach screen does not show salted meat with pemmican.
+### 2026-11-27: salted meat (v0.2.0)
+- Research screen does not show salted meat with pemmican; no campfire bill either.
+  Old backpack and cart still present.
+- Cause: only the DLL was copied into `Mods`, not the new Defs/Textures. Not a bug in
+  the defs. Fix: the build now deploys the whole mod (v0.3.1). Retest pending.
 
 ### 2026-11-26: first in-game test (RimWorld 1.7)
 - Game needed updating to 1.7 first.
@@ -84,7 +95,7 @@ stretches instead of building one base. Low-tech, no electricity required.
   Check what Ideology already offers (memes or precepts about sleeping outdoors,
   nomadic or tribal ideoligions) and build on it rather than duplicating it.
 - Also, they should LIKE eating around a fire, and DISLIKE eating around a table. And sleeping outside?
-- The cart and backpack don't see to be able to be placed in a stockpile zone. Like there is no category for them or something.
+- ~~The cart and backpack don't see to be able to be placed in a stockpile zone. Like there is no category for them or something.~~ Fixed in 0.3.1 (they had no item category).
 - What about art? Can we turn the crafting spot into an art station, for producing "native art" that has the same positive properties as regular art but is meant to be carried?
 - **Recreation?** Nomads don't need recreation!
 - **Food** is a real problem - Pemmecian must be veggie and meat, but "meals" can be only one or the other. This is just a restatement of the first goal!

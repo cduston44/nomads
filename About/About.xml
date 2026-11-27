@@ -1,18 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
-  <name>Nomad Gear</name>
+  <name>Nomads</name>
   <author>Chris</author>
-  <!-- packageId must be globally unique and contain a dot. Change it if you like, but then never change it again (saves reference it). -->
-  <packageId>cduston.nomadgear</packageId>
+  <!-- packageId must be globally unique and contain a dot. Saves and mod lists reference it: don't change it again. -->
+  <packageId>cduston.nomads</packageId>
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
-  <description>Backpacks and hand carts for nomadic colonies.
+  <description>Tools for nomadic colonies that live on the move.
 
 Backpack: sewn from any fabric or leather at a crafting spot. Wearer's carrying mass capacity x1.5.
 Hand cart: built from wood at a crafting spot. Pulled by one person. Puller's carrying mass capacity x5.
+A pawn can use a backpack or a cart, not both (they share the "pack" slot).
 
-A pawn can use a backpack or a cart, not both (they share the "pack" slot).</description>
+Salted meat: meat-only travel food made at a campfire after researching Pemmican. Keeps 70 days.</description>
   <modDependencies>
     <li>
       <packageId>brrainz.harmony</packageId>

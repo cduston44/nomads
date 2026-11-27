@@ -4,15 +4,15 @@ using HarmonyLib;
 using RimWorld;
 using Verse;
 
-namespace NomadGear
+namespace Nomads
 {
     // ------------------------------------------------------------------
     // 1. The data hook.
     //
     // A DefModExtension is a blob of extra fields you can hang on any Def
-    // from XML. In NomadGear_Apparel.xml each item carries:
+    // from XML. In Nomads_Apparel.xml each item carries:
     //
-    //   <li Class="NomadGear.CarryCapacityMultiplier">
+    //   <li Class="Nomads.CarryCapacityMultiplier">
     //     <multiplier>1.5</multiplier>
     //   </li>
     //
@@ -83,13 +83,13 @@ namespace NomadGear
     // apply it. (Harmony 3 wants the assembly passed explicitly.)
     // ------------------------------------------------------------------
     [StaticConstructorOnStartup]
-    public static class NomadGearStartup
+    public static class NomadsStartup
     {
-        static NomadGearStartup()
+        static NomadsStartup()
         {
-            Harmony harmony = new Harmony("cduston.nomadgear");
+            Harmony harmony = new Harmony("cduston.nomads");
             harmony.PatchAll(Assembly.GetExecutingAssembly());
-            Log.Message("[Nomad Gear] Carry capacity patch applied.");
+            Log.Message("[Nomads] Carry capacity patch applied.");
         }
     }
 }
