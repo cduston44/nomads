@@ -62,6 +62,7 @@ stretches instead of building one base. Low-tech, no electricity required.
   nomadic or tribal ideoligions) and build on it rather than duplicating it.
 - Also, they should LIKE eating around a fire, and DISLIKE eating around a table.
 - The cart and backpack don't see to be able to be placed in a stockpile zone. Like there is no category for them or something.
+- What about art? Can we turn the crafting spot into an art station, for producing "native art" that has the same positive properties as regular art but is meant to be carried?
 
 ## Open questions
 
