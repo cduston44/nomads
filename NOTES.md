@@ -60,7 +60,7 @@ stretches instead of building one base. Low-tech, no electricity required.
 - **Tents** and/or a way for colonists to sleep outside without mood penalties.
   Check what Ideology already offers (memes or precepts about sleeping outdoors,
   nomadic or tribal ideoligions) and build on it rather than duplicating it.
-- Also, they should LIKE eating around a fire, and DISLIKE eating around a table.
+- Also, they should LIKE eating around a fire, and DISLIKE eating around a table. And sleeping outside?
 - The cart and backpack don't see to be able to be placed in a stockpile zone. Like there is no category for them or something.
 - What about art? Can we turn the crafting spot into an art station, for producing "native art" that has the same positive properties as regular art but is meant to be carried?
 - **Recreation?** Nomads don't need recreation!
