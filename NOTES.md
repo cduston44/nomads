@@ -1,4 +1,4 @@
-# Nomad Gear: development notes
+# Nomads: development notes
 
 Working notes for whoever works on this mod (Chris, Claude, future contributors).
 README.md is for players; this file is for decisions, test results and plans.
