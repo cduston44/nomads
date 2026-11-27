@@ -38,11 +38,10 @@ extension. The multipliers themselves live in the XML.
 ## Build (WSL)
 
 1. Install the .NET 10 SDK (see Microsoft's "Install .NET on Ubuntu" page).
-2. Find the folder that holds the game's DLLs (Windows drives are under `/mnt/c`, `/mnt/d`, ...):
+2. You need to find the fold that holds the game's DLLs (Windows drives are under `/mnt/c`, `/mnt/d`, ...):
    ```
-   find "/mnt/c/Program Files (x86)/Steam/steamapps/common/RimWorld" -name Assembly-CSharp.dll
+   find "/mnt/d/Program Files/Steam/steamapps/common/RimWorld" -name Assembly-CSharp.dll
    ```
-   On a Windows Steam install this is `.../RimWorld/RimWorldWin64_Data/Managed`.
 3. Tell the build where that is. Copy `Source/NomadGear/NomadGear.local.props.example`
    to `NomadGear.local.props` in the same folder and edit the path. That file is
    gitignored, so your local path never gets committed.
@@ -58,7 +57,7 @@ extension. The multipliers themselves live in the XML.
 
 1. Subscribe to **Harmony** on the Steam Workshop.
 2. Copy the whole `NomadGear` folder into the game's `Mods` folder, e.g.
-   `/mnt/c/Program Files (x86)/Steam/steamapps/common/RimWorld/Mods/`.
+   `/mnt/d/Program\ Files/Steam/steamapps/common/RimWorld/Mods/`.
    (`Source/`, `.git/` and the notes are harmless to include.) To update an existing
    copy after a rebuild:
    ```

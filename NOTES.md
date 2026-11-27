@@ -50,6 +50,9 @@ stretches instead of building one base. Low-tech, no electricity required.
 
 ## Test log
 
+### 2026-11-27
+- Reseach screen does not show salted meat with pemmican.
+
 ### 2026-11-26: first in-game test (RimWorld 1.7)
 - Game needed updating to 1.7 first.
 - Debug log (dev mode) shows `[Nomad Gear] Carry capacity patch applied.` with no red errors.
@@ -90,6 +93,7 @@ stretches instead of building one base. Low-tech, no electricity required.
 - Extra button "drop all" to make it easier when you arrive?
 - Some way to ignore alerts for your former camp? Or original colony?
 - "Caravan detected" messages are annoying...they just come get me?
+- Need the tree lovers to get the outside buff gone...but you gotta cut trees to survive! 
 
 ## Open questions
 
