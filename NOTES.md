@@ -65,6 +65,11 @@ stretches instead of building one base. Low-tech, no electricity required.
 - What about art? Can we turn the crafting spot into an art station, for producing "native art" that has the same positive properties as regular art but is meant to be carried?
 - **Recreation?** Nomads don't need recreation!
 - **Food** is a real problem - Pemmecian must be veggie and meat, but "meals" can be only one or the other. This is just a restatement of the first goal!
+- Carrying items - maybe one of the stockpiles can be the stuff that the tride carries around, which defaults when you create the caravan? It's annoying to pick the stuff that goes into the Caravan.
+- Map tracking - keep track of where you've been on the map?
+- Extra button "drop all" to make it easier when you arrive?
+- Some way to ignore alerts for your former camp? Or original colony?
+- "Caravan detected" messages are annoying...they just come get me?
 
 ## Open questions
 
