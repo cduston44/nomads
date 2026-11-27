@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    Make salted meat, at a campfire, unlocked by the vanilla Pemmican research.
+
+    Cost math, relative to vanilla pemmican:
+      pemmican:     0.25 meat + 0.25 plant  = 0.500 nutrition in -> 16 pieces (0.8 out)
+      salted meat:  0.625 meat              = 0.625 nutrition in -> 16 pieces (0.8 out)
+    i.e. 25% more input for the same output, and it's all meat.
+    "count" is in nutrition because of IngredientValueGetter_Nutrition.
+  -->
+  <RecipeDef>
+    <defName>Nomads_Make_SaltedMeat</defName>
+    <label>make salted meat</label>
+    <description>Salt and dry raw meat into long-lasting travel food.</description>
+    <jobString>Salting meat.</jobString>
+    <workAmount>700</workAmount>
+    <workSpeedStat>CookSpeed</workSpeedStat>
+    <workSkill>Cooking</workSkill>
+    <effectWorking>Cook</effectWorking>
+    <soundWorking>Recipe_CookMeal</soundWorking>
+    <allowMixingIngredients>true</allowMixingIngredients>
+    <ingredientValueGetterClass>IngredientValueGetter_Nutrition</ingredientValueGetterClass>
+    <ingredients>
+      <li>
+        <filter>
+          <categories>
+            <li>MeatRaw</li>
+          </categories>
+        </filter>
+        <count>0.625</count>
+      </li>
+    </ingredients>
+    <!-- Hard limit: only raw meat can ever be used. -->
+    <fixedIngredientFilter>
+      <categories>
+        <li>MeatRaw</li>
+      </categories>
+    </fixedIngredientFilter>
+    <!-- Default bill setting: no human or insect meat. You can tick them back on per bill. -->
+    <defaultIngredientFilter>
+      <categories>
+        <li>MeatRaw</li>
+      </categories>
+      <disallowedThingDefs>
+        <li>Meat_Human</li>
+        <li>Meat_Megaspider</li>
+      </disallowedThingDefs>
+    </defaultIngredientFilter>
+    <products>
+      <Nomads_SaltedMeat>16</Nomads_SaltedMeat>
+    </products>
+    <recipeUsers>
+      <li>Campfire</li>
+    </recipeUsers>
+    <researchPrerequisite>Pemmican</researchPrerequisite>
+  </RecipeDef>
+
+</Defs>

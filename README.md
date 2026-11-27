@@ -6,8 +6,9 @@ Backpacks and hand carts for nomadic colonies.
 |---|---|---|---|
 | Backpack | 40 of any fabric or leather (cloth from cotton works) | Crafting spot, hand or electric tailor bench | Wearer's mass capacity ×1.5 |
 | Hand cart | 80 wood logs | Crafting spot | Puller's mass capacity ×5 |
+| Salted meat (×16) | 0.625 nutrition of raw meat | Campfire (needs Pemmican research) | Meat-only pemmican: same nutrition, taste and 70-day shelf life |
 
-No research needed for either. Both go in a new "pack" apparel slot, so a pawn
+No research needed for the backpack or cart. Both go in a new "pack" apparel slot, so a pawn
 uses one or the other. For scale: a human carries 35 kg, so a backpack gives 52.5 kg
 and a cart 175 kg. A horse carries 84 kg.
 
@@ -17,7 +18,8 @@ and a cart 175 kg. A horse carries 84 kg.
 NomadGear/
   About/About.xml                  mod metadata; depends on Harmony
   Defs/ApparelLayerDefs/...        the new "pack" slot
-  Defs/ThingDefs/...               backpack + cart definitions (tune numbers here)
+  Defs/ThingDefs/...               backpack, cart and salted meat definitions (tune numbers here)
+  Defs/RecipeDefs/...              salted meat recipe
   Textures/Things/Item/NomadGear/  placeholder 64x64 icons
   Source/NomadGear/                C# source + project
   1.7/Assemblies/                  compiled NomadGear.dll goes here (created by the build)

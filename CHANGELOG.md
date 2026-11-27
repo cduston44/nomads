@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 — 2026-11-27
+
+- Salted meat: meat-only travel food. Made at a campfire after researching Pemmican;
+  0.625 nutrition of raw meat makes 16 pieces. Same nutrition, taste and 70-day shelf
+  life as pemmican.
+
 ## 0.1.0 — 2026-11-26
 
 First working version, tested on RimWorld 1.7.

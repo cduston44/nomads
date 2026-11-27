@@ -1,0 +1,322 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 7242c4d..72884aa 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,5 +1,11 @@
+ # Changelog
+ 
++## 0.2.0 — 2026-11-27
++
++- Salted meat: meat-only travel food. Made at a campfire after researching Pemmican;
++  0.625 nutrition of raw meat makes 16 pieces. Same nutrition, taste and 70-day shelf
++  life as pemmican.
++
+ ## 0.1.0 — 2026-11-26
+ 
+ First working version, tested on RimWorld 1.7.
+diff --git a/Defs/RecipeDefs/Nomads_Recipes.xml b/Defs/RecipeDefs/Nomads_Recipes.xml
+new file mode 100644
+index 0000000..8520550
+--- /dev/null
++++ b/Defs/RecipeDefs/Nomads_Recipes.xml
+@@ -0,0 +1,60 @@
++<?xml version="1.0" encoding="utf-8"?>
++<Defs>
++
++  <!--
++    Make salted meat, at a campfire, unlocked by the vanilla Pemmican research.
++
++    Cost math, relative to vanilla pemmican:
++      pemmican:     0.25 meat + 0.25 plant  = 0.500 nutrition in -> 16 pieces (0.8 out)
++      salted meat:  0.625 meat              = 0.625 nutrition in -> 16 pieces (0.8 out)
++    i.e. 25% more input for the same output, and it's all meat.
++    "count" is in nutrition because of IngredientValueGetter_Nutrition.
++  -->
++  <RecipeDef>
++    <defName>Nomads_Make_SaltedMeat</defName>
++    <label>make salted meat</label>
++    <description>Salt and dry raw meat into long-lasting travel food.</description>
++    <jobString>Salting meat.</jobString>
++    <workAmount>700</workAmount>
++    <workSpeedStat>CookSpeed</workSpeedStat>
++    <workSkill>Cooking</workSkill>
++    <effectWorking>Cook</effectWorking>
++    <soundWorking>Recipe_CookMeal</soundWorking>
++    <allowMixingIngredients>true</allowMixingIngredients>
++    <ingredientValueGetterClass>IngredientValueGetter_Nutrition</ingredientValueGetterClass>
++    <ingredients>
++      <li>
++        <filter>
++          <categories>
++            <li>MeatRaw</li>
++          </categories>
++        </filter>
++        <count>0.625</count>
++      </li>
++    </ingredients>
++    <!-- Hard limit: only raw meat can ever be used. -->
++    <fixedIngredientFilter>
++      <categories>
++        <li>MeatRaw</li>
++      </categories>
++    </fixedIngredientFilter>
++    <!-- Default bill setting: no human or insect meat. You can tick them back on per bill. -->
++    <defaultIngredientFilter>
++      <categories>
++        <li>MeatRaw</li>
++      </categories>
++      <disallowedThingDefs>
++        <li>Meat_Human</li>
++        <li>Meat_Megaspider</li>
++      </disallowedThingDefs>
++    </defaultIngredientFilter>
++    <products>
++      <Nomads_SaltedMeat>16</Nomads_SaltedMeat>
++    </products>
++    <recipeUsers>
++      <li>Campfire</li>
++    </recipeUsers>
++    <researchPrerequisite>Pemmican</researchPrerequisite>
++  </RecipeDef>
++
++</Defs>
+diff --git a/Defs/ThingDefs/Nomads_Food.xml b/Defs/ThingDefs/Nomads_Food.xml
+new file mode 100644
+index 0000000..18e7c67
+--- /dev/null
++++ b/Defs/ThingDefs/Nomads_Food.xml
+@@ -0,0 +1,59 @@
++<?xml version="1.0" encoding="utf-8"?>
++<Defs>
++
++  <!--
++    SALTED MEAT
++    A meat-only counterpart to vanilla pemmican, for hunter-nomads.
++    Per piece it matches pemmican: 0.05 nutrition, 0.018 kg, rots after 70 days,
++    "simple" taste (MealSimple), so no mood penalty and no bonus.
++    The difference is the recipe (see Defs/RecipeDefs/Nomads_Recipes.xml):
++    all meat, and 25% more input than pemmican.
++  -->
++  <ThingDef ParentName="ResourceBase">
++    <defName>Nomads_SaltedMeat</defName>
++    <label>salted meat</label>
++    <description>Strips of meat packed in salt and dried by the fire. Chewy and very salty, but it keeps for months without refrigeration. Great for traveling.</description>
++    <thingClass>ThingWithComps</thingClass>
++    <graphicData>
++      <texPath>Things/Item/Nomads/SaltedMeat</texPath>
++      <graphicClass>Graphic_Single</graphicClass>
++    </graphicData>
++    <stackLimit>75</stackLimit>
++    <tickerType>Rare</tickerType>
++    <socialPropernessMatters>true</socialPropernessMatters>
++    <healthAffectsPrice>false</healthAffectsPrice>
++    <statBases>
++      <MarketValue>1.4</MarketValue>
++      <Mass>0.018</Mass>
++      <MaxHitPoints>60</MaxHitPoints>
++      <DeteriorationRate>2</DeteriorationRate>
++      <Flammability>0.6</Flammability>
++      <Beauty>-4</Beauty>
++      <Nutrition>0.05</Nutrition>
++    </statBases>
++    <thingCategories>
++      <li>FoodMeals</li>
++    </thingCategories>
++    <ingestible>
++      <foodType>Meal</foodType>
++      <preferability>MealSimple</preferability>
++      <optimalityOffsetHumanlikes>6</optimalityOffsetHumanlikes>
++      <maxNumToIngestAtOnce>20</maxNumToIngestAtOnce>
++      <ingestEffect>EatVegetarian</ingestEffect>
++      <ingestSound>Meal_Eat</ingestSound>
++    </ingestible>
++    <comps>
++      <!--
++        Ingredients: remembers which meat went in, so the game applies the usual
++        rules when it's eaten (cannibalism thoughts for human meat, meat-eating
++        and vegetarian precepts, insect-meat disgust).
++      -->
++      <li Class="CompProperties_Ingredients" />
++      <li Class="CompProperties_Rottable">
++        <daysToRotStart>70</daysToRotStart>
++        <rotDestroys>true</rotDestroys>
++      </li>
++    </comps>
++  </ThingDef>
++
++</Defs>
+diff --git a/NOTES.md b/NOTES.md
+index 024dec8..5c56cd5 100644
+--- a/NOTES.md
++++ b/NOTES.md
+@@ -31,6 +31,22 @@ stretches instead of building one base. Low-tech, no electricity required.
+ - **No apparel `tags`** on either item, so raiders and traders don't spawn with them.
+ - **Build output is not committed.** `1.7/Assemblies/*.dll` is gitignored;
+   rebuild from `Source/`. Machine paths go in `NomadGear.local.props` (gitignored).
++- **Salted meat = meat-only pemmican** (2026-11-27). Same per-piece stats as vanilla
++  pemmican (0.05 nutrition, MealSimple taste, 70 days to rot), so it behaves the same
++  for mood and caravan food. Recipe: 0.625 meat nutrition → 16 pieces, i.e. 25% more
++  input than pemmican's 0.25 meat + 0.25 plant. Campfire only for now; unlocked by the
++  vanilla Pemmican research (no new research project). Keeps an ingredients list so
++  cannibal/vegetarian/insect-meat rules apply. Human and insect meat are unticked by
++  default on the bill but allowed. Salt itself is abstracted (no salt resource).
++- **New defs use the `Nomads_` prefix.** The original items are still
++  `NomadGear_Backpack` / `NomadGear_HandCart` and the C# namespace is still `NomadGear`;
++  renaming those is pending (it breaks saves, so do it before a long playthrough or never).
++- **Tents: use Camping Stuff for now** rather than building our own. It already
++  deploys real walls, roof and floor from a packed bag. If we ever write our own:
++  interior sizes 2×3 and 3×3 (footprints 4×5 and 5×5), wood + fabric/leather, thinner-
++  than-a-cell walls as a stretch goal.
++- **Eat-at-the-fire precept: shelved.** Ideology's Tree Connection meme brings in
++  Rough Living, which covers most of it.
+ 
+ ## Test log
+ 
+@@ -46,14 +62,18 @@ stretches instead of building one base. Low-tech, no electricity required.
+ 
+ ## Next up
+ 
++- [ ] Test salted meat: research Pemmican, add the bill at a campfire, check the
++      debug log for red errors (especially the `EatVegetarian` / `Meal_Eat` /
++      `Recipe_CookMeal` / `Meat_Megaspider` names, which weren't checked against 1.7's
++      files), check that caravans auto-pack it like pemmican.
++
+ - [ ] Play a normal start: how hard is it to actually reach backpacks and carts?
+       (cotton or leather, enough wood, crafting time). Adjust costs if needed.
+ 
+ ## Ideas backlog
+ 
+-- **Curing / salting station.** No electricity. Workbench whose recipes turn raw meat
+-  into long-lasting travel food (long `daysToRotStart`). Mostly XML. Vanilla
+-  pemmican is the existing reference point. Ideally light enough to pack.
++- **Curing / salting station.** Salted meat exists now (campfire recipe). A dedicated,
++  packable workstation could come later; the recipe would just gain a second `recipeUsers` entry.
+ - **Foraging plants.** New wild harvestable plants added to biomes. Pure XML.
+ - **Campsite.** When a caravan stops for a night or a few days, pawns automatically
+   set up camp and pack it up again on departure. Likely C#; needs design.
+diff --git a/README.md b/README.md
+index 7dbe098..e3cfce6 100644
+--- a/README.md
++++ b/README.md
+@@ -6,8 +6,9 @@ Backpacks and hand carts for nomadic colonies.
+ |---|---|---|---|
+ | Backpack | 40 of any fabric or leather (cloth from cotton works) | Crafting spot, hand or electric tailor bench | Wearer's mass capacity ×1.5 |
+ | Hand cart | 80 wood logs | Crafting spot | Puller's mass capacity ×5 |
++| Salted meat (×16) | 0.625 nutrition of raw meat | Campfire (needs Pemmican research) | Meat-only pemmican: same nutrition, taste and 70-day shelf life |
+ 
+-No research needed for either. Both go in a new "pack" apparel slot, so a pawn
++No research needed for the backpack or cart. Both go in a new "pack" apparel slot, so a pawn
+ uses one or the other. For scale: a human carries 35 kg, so a backpack gives 52.5 kg
+ and a cart 175 kg. A horse carries 84 kg.
+ 
+@@ -17,7 +18,8 @@ and a cart 175 kg. A horse carries 84 kg.
+ NomadGear/
+   About/About.xml                  mod metadata; depends on Harmony
+   Defs/ApparelLayerDefs/...        the new "pack" slot
+-  Defs/ThingDefs/...               backpack + cart definitions (tune numbers here)
++  Defs/ThingDefs/...               backpack, cart and salted meat definitions (tune numbers here)
++  Defs/RecipeDefs/...              salted meat recipe
+   Textures/Things/Item/NomadGear/  placeholder 64x64 icons
+   Source/NomadGear/                C# source + project
+   1.7/Assemblies/                  compiled NomadGear.dll goes here (created by the build)
+diff --git a/Textures/Things/Item/Nomads/SaltedMeat.png b/Textures/Things/Item/Nomads/SaltedMeat.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..2fe5983e2af85d0ee9983d5816c7c824099030b1
+GIT binary patch
+literal 4759
+zcmV;I5@_v-P)<h;3K|Lk000e1NJLTq002M$002M;1^@s6s%dfF000tRNkl<ZcwX&V
+zX_Qpewf@eXYrIum^gNF=O{1U;LQtdN%ZgKE=vEUaL_v&G0L|dg;35eQU_eO}W5j1n
+zcy{t)p26rc8ip)_BSb~oP7|7@=b^f5?3(U9Z=F-srZt9Y@h#W;QQum%ZmsHbhrQ3<
+z-~RT#4P=l(1{q|KK?WIQkU<6+WRO7y8GK2gl#(y$R$m&JLHtA6Cu!in`*1WhH3=tK
+zbF%aQ|2VG!5SsvI$iIRlpOXk81W`=cn#7-*nxy2nQ?`Y$dw<dGJ>|PIP)Y?NNhS;f
+z3*Bzr=5&%n$B%<W!2J2s@T<SPk5w1V$Io{Cg|GjQx*{@n{@KF!wrqbw6veua-hB7s
+zRTo|4%`Yq@J;5%T-WVMsA=FMs$gU3GaB4lXfuBn$<z6O)B+_3iiPSE9KCm0Tvwgcj
+z2#Kq}g0u1_-4+wb+;BJ`<z?yEwDZ@foH7N$i!Q|8SN5Z6#r4Q5E+IQMJw#vq-7CU1
+ztK0R8$#wYQop-z+G2@Z$!9GGEQqb`}_|)ETGXpRv;1eWzZf@2`0G`~_=Y5(P-PF{?
+z3^zWXC8yv3mfNWt86SOk@WxknHgA7!%N8IWgH_idsxpd7OORJo28$rz!iL3I_rz2D
+zx!l<vY+k(v-@D=p)9P@b^GJ(Dw^=MKMT}S!qN1?tb3agOf-tL7exQcQwibdcArXrr
+zCP;G?g1KjBXU)BJ+vBSm8yk&4V5m_Pr4p-Ee>fEp>{(A5S*Mf&k%)h(EL+YojM%NR
+zY^8tQ^@7p=_8VgROD`f49)+u*02YTG9q+z_udZH;Ik&8Vk%;5yA78{DzPA>Fs*yx2
+z2F;?;1sfiOySxIsZo3KLfdL4T1W^(pDGE#@0h1XnilFfrzPf%RTxI3>;~h7nz2k&=
+zz#A|GA}Af*{kOJK+6ox2Fj^QL_5H+Zb$y3LYPzVHa0;YYT@HnO&#9_yDf4hR9Hnu?
+zAagFfP!cY>4DU^;#Rtzk2|<w&^?Px}Q_sLrRD#akFC%;U9E1i3P*qnAS=0DVYjztc
+zs;z-uT7{{zro(^YI7C&2AP6uFgEMRWirZn$$;aQeJ&1zpD!9t4;m~zd+6P6erjgfs
+zy{00PTRPiYpD!w_;gMz-bn-+~VL}cVSF=TcPEV44A}-0YJkoI-q@)y@s=!%N3IYQn
+zq0sYk;i{~LCCh`3-LE2h`fSWxb~E(cY#eyxAzbj#PoU^o_|tuNBN_@J+}Fc*oyDtZ
+z7>Grp5JUl|>mJyP%h1u<j<%K8!|Is?Z`<D?s48-02u=ZJd{WlrOJ>i1`Cxy)I2sO2
+zH%;N1)H9pu95EpWusmWH+`W5ueCEuV^FyJLd;Yfnjg>Xi>&=e6y9L8E;Hj*^o*%A5
+zcKvB^m6YM&jwj)}Wd#r6vUAUe-IdLaqly*YzCj2!7xc0!Zv0Sd3sk3$Xm~VL83`mw
+zf)R`1<<;MYVzVRA)d>g!B3>^fiv@{z98?q_OA<zX0jd(B5JK)wXYi*nVGc-<-x#4t
+zcU^UP|GnEDcWX`;ed~!WM0Gk*JZB!PIXSS|-FWv`Phs!I4UjDs5JAA~Z{GpEs08~q
+z-jC400Gx$IkgZmD|Ir57VuhI)SGkyepp=uI!3;GFh?<sE4TON2CQQ@71sfiKP*{RH
+zmMk@!e!8t=*0~D<y}iAc=H=yeFkh!5zzLVZG2=%@`Y+e@>>@(QlND3ysNLxTt2;UM
+z)1c`tcq%3%8V&LbI|_>+N)jZ^!j0I!`2k+78PhYv1KnMm>1CT8@zK#__%r%X8P6QR
+zyv<0FC@QFF@V_zR**bP@S9v9}DypDoxrsy9%Xok(un|H`rcuW9!O4&|0>+p$93Hvc
+zVzKXJEPJf=@Gmbt{fw{P{m8>bv+HW<pPGI^*e)s#2dck*G2CSp*!!b(i1_{70KS_-
+zQY>;Kd8wmVaQ{YL0baU&6+#33+&N}E&JAVj*>^^YyhO?hH=d;d1FItLygcj=M9sgx
+zeUO~9aN)8CcmDE#rs*GjDq2s9iEzMJB`!%RPg-6xRgz4z?V+`I7R}Fb(P;&F#P92Y
+z(BF##TQ~Ea6%`etBqt4KhO>uH#xTr;!3oY?Q3+>p31o)@W^WG!<{Lt=V8a8j=jI|j
+zIK(6AkK93hJXI2r2n1PyRa4Q|-9z6y+DRN%OZb@=Ui_b}nm*jn(2%zDjmKwe_;Fye
+zk~J-Fym9Ce02|)k^ZM|mQ>qIzyLE=uX2UnO{!Cc%?0>;iR18&7VRbrSbLzY*NCc1t
+z0$C8C2m(LK1W;uW=ihrjEG`#by<-)8tu3(FY>+^qDhhI{s*qb<gZ$cB<W^V1t~;@C
+z{g1GC$FJea%Y$en5QrPt+c!)MNg_lLv^tl4*99f{%bS~<SyqlUQfV=f2mscv$9e15
+zCrW|CIW|=zvUH9nE0ARw`K6_>msjJjfe5<WyP;St$=&`qxd_Zu-ZExq<OL#NL1hi+
+zjXxax0R25)D3(#aE)k7l-{Pe_^yA?W6o(Vue;mb`>we7heZN17?&Ccep#nxmNAci}
+zr%_ouMZA6KlDWRVzPab*dFJfx9lEIjAkE+u^~E@VbzJO1^Kw1sX`=XgoSLXqRpaKz
+z9uqw!rFe4nYP5U3_~1wjWR;N>BeJoOCtT22R2h=2Am9%`QWaj~3yX{3%5tOiNDCxc
+zhLK1>7DdR4f`HG*Nsb6y4D+-oC@kcW(0ceoNU92lBBR2s<Hs-l0iLo-Z1~zj<CQnx
+zHdL!ci6xAC{?hOL;n=f(Areeo#5_AE>m^F?wJM9nnCfv$%YXOZa2HqNxvLw{argrW
+zZZ{&Mk!0&jP1sycXqtj}Jb}5ltbx0@1h4(52?_rQAc%-YBCuFBD6-6nl10Xh<+t+k
+zcwoy$7{LGx5CnYz?u1x0nslbs3Z^@<btiO1Lf23T;kbd&@pgDAG2a^Uva}r%qDIXg
+zpU;;v{@?Zk=~94)(Yd9%D-ou%Wg?IQt5u9JfpYhEaemVVT)goi?ECS01bVu#VACUT
+z78c{Rb>GKuS2sq35zYf;Rn_oRRN@^;#jrob*?#H92Vu=Ez;ib&hrjnYBvnIESve+E
+zR%7o_5M753amE)^OKPk@xCZbKjPPSydk+j2ZPesCL6Bv*1tK_A)f@^2vn>woboj6*
+zT@<8q0Ea=7Qy$)p5rEzI@EZp)FC0Nuc{N&Ej$`0x8|G^c5O+3O+Pcu!(gM|H<E*`7
+z*>%ty4s;)Bfgs5|v?Hn=?z}=oK;R36KtiK<=K5u@=sMcpdK+gnG(ayXz=5Zq;^(mb
+zU`!{lCW$?ZBq!CP#G)b=!)2Q`;hSX@Si7_Vt?kFeBoUo_%rGGbj0e{$0)Z$B_|5IN
+zaU%oWC!i`acCNSqR=105b%)!<#f$8)BhcRue@_oAc3aY+u^4`H^G#43c6g5-g=(?z
+z-$R3g7-(z5tSc_Z(#=~S5(!x)CD?V}y%180l0ASx2o^oO2{~2O_|=LV;Opsuq-mH`
+z$*RX>&K03Zf=<Bx&+mXSF~e%Sue+NwzGAcS<H9@df~Tw;&);?nH<*PwOcSCkgD|C+
+z(gG}8eZ9RfyUmX~Lk6~<t##(-bK^$_x^dPwuSFsn!OI&q@F+5vhL9xWR97RXss^$(
+z=~PxdcCNS)A0|w+9zKl9JQt344W%mr6L$b3_VHIUnH*IVNTP_)$OsS5{JJ{iR!)Xy
+zx5ICme5b~gA6J887oe0^4DQS^fy6_@;6s%+ckDoRSvh7levAListr4b-IGNhGxph3
+zS`8li2NzfDS^T}d=o}b=qG>P^X<|Qx38g^7q(lUpStY@aQcA84dxtS|@gmqglkoGa
+zuY%R(!eCn)uj4V}Bo*kh{+3dWp<ocdxM?MV!64kl#rXX_cXNFq1Bg?~%V40d4-3|;
+zML~T%CsGzs7EOa<wSq>Yj4~%QFiqzG$|k<MJN<q$C#x-Pnlnb?aav-vh`q5mKIrMh
+zyd_J~_{gIWARwUYczDekxN>q~_=D*ijg&JPp(Tk;;5&WpB^RTrs2F#xx*4J<^3Yc(
+zMTJX8p{62{Nbt1FudnB6pxEsYO%tQ0Nqw;xC6tD!0yZ;5GfqAeNap~22#`HM;%th?
+zWRX05BoH(Li3E;Cq8JE<p-=LFCK5<c6FG&2y!~Zi&y4ykjP(YeBvy)qVdCEHkE5o(
+z9@&KjaM<0@bRC}DTuhra8{fX{GVDKb0<~@zrg>bv(Q00~0-~m3p!M&7)rvQI`b<F*
+zMS}{z-P1MHnXUvfq;&w(0W1pE4|xCcE7@7|M1kJ;Q7~jGk|<2k9Z-fx5Rb<=dByq%
+zP%A62XzC~X`*C1$_>;b2JYmA=%)zW#XTVcZjevg$k!T1D7oN|#BEO~<GxBpe+b`R?
+z71O6q#rLnc0&gAs8zfP{x*a><si-pEy!2w?@9p1jcevKDPCDK0Psjlb>v>=TWWc-P
+z?A)wbG9lB8G|kKrh;aJM)1X=Gd|lm{r=zyIgomu|uzkW%-rEZTY}VvFaI8kNuWSg)
+zs>N&f-Gz#;e*;r5TMAXRA>tjtFYmh#am9jY`!UqH9GF};g^Q|yBw;X-pt7V<y`oa6
+zm{Konf9a+8zI_L7yn6Za!RH$q#Kz|4v?H;!^MDlix^s11PbgxGERftfhmATc8mTBN
+zz~seO!dXy+cc0n@#3H;z`U62kqcI39uaO*Xa3$vta(T@2{bNc6Mn|K3B=)V%n=p6j
+zH*sX&>v;B#+cDDDhie~w48_x?;ip$#iMH@4sKbsM)~-cW{j^A5XJ@3UeyYu4w@2-E
+zhXhD7))CUWE}4dD9gsE!#(_pDW#b55zeF~l3y<R9p%xrEbT5o(45DU94lGh^{;_%+
+z2PUAB#wUj&d{C0&49#vs>GT<hMZ?(n{qJ&Sw`XOc__S%rtE_>ZJqf*g_97(7IBm{Z
+z@x0>lzKYsfBNmTYO~d>~SJ#QIqN0k=H4ync5kTkbx|=Fun=F#7dWW5gl#*+<Zbe@8
+zWIS=*HSqQIK@eC@Cr4TFNF>=Ij&lfe5S#z8$uC>OYC0Q-F~nmr-tRLl(9_z=MN%vr
+z=D)Go0h8Bl2?IB8-b~NC@RCtNa3T~AUZrX3sKeno%&SWB#mxj>vn7#sATl0_<Qv~)
+zePxoADYD8c<W*Hewb_%CS`b|IlP&np3%`e+mxp*Xn!E%d2>bmA4D=&7?8Vhvwqnii
+zU*v1JGg7TEb7J?ABit!t&hZZp;>3IJafh%5xoYZEVzoJ}f=DVA#pY+mQ%WWNuJUsj
+zKVcGN=5jsYPwIh$NoRyiO5L%T`1p0#!s2kCH??Cd&vPrQP*5|4li_ez7Y}o0{27;A
+zf}+}~2n-J)ySyB^Rn@S$T>M-~k)b*DWHgM;4NVhQZr+Ui$+h_Tb=P8`zn_kTN9pQC
+zOGY1k;l)LEkNsF~Zb@5eZaLu>qT?}P4)~-V5S~6748<lp?8NNr6a3xXyrE%YCKioh
+z`|@Rcurbu$4y)acu+N7%ix%PPt=p0VPY}HMyWeoNcjEo`@s+Etf-5f{uRrm4a+1tc
+zWGDoE(j-*PISX02MR1ms(A^&%iKz~UI@H(u+seASS5tv_N-ssnFkuIb*8^u~XU&sD
+za^sOe5Ozs286lef0DlRx?iWv?psXBsE?$h`P#CI7;Ts-7eU^teIPrKGvaI2(MN6Q%
+zbiDKWpK;Cl^;8m65Z%Ru6`6A8EZn(dF<MS^qrayIR^5#^j~){eqNtLD`IbGuc=exO
+z_?a{?FhB`uOgr{E87Axi2BrttaUatIIawV9^rm1UQ8+fQXL+1cQHhe;dPp7*Mpz3h
+zh@f@{o_%Z^?4B%4J!2MnPaMaTGtWfztl8`(Cz$aJp2`YjWoIM5YBEf_9YdiI?pd~s
+zM^Q)HQNL!<ej5qL*6!(R@xFH6dFh+|31FgC;M3qYpXc#7M48MWl!{E@^>y{3amDpG
+zecl{=_qvrREX?J)oq-KTj`~7i?{|6u{9x4z)SY>Tuwms*=3ei>VokA?uKd~sk9rCU
+zjB_r$0C!!pf|iyRqN}qD5d)~LE^6KN_s*`=gZ!Tu|AlZ$|DM9?Khwd&gc`MfBBh;E
+z_dL~2`%HY%i?RRH`9vvgc>Z~QqvpoOlREh0b<NFqK6OrGV<R&XXlVGC^P7|DmsZ(j
+lkU<6+WRO7y8Dua){4e?krKBV699sYY002ovPDHLkV1oG!5iI}!
+
+literal 0
+HcmV?d00001
+

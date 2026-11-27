@@ -31,6 +31,22 @@ stretches instead of building one base. Low-tech, no electricity required.
 - **No apparel `tags`** on either item, so raiders and traders don't spawn with them.
 - **Build output is not committed.** `1.7/Assemblies/*.dll` is gitignored;
   rebuild from `Source/`. Machine paths go in `NomadGear.local.props` (gitignored).
+- **Salted meat = meat-only pemmican** (2026-11-27). Same per-piece stats as vanilla
+  pemmican (0.05 nutrition, MealSimple taste, 70 days to rot), so it behaves the same
+  for mood and caravan food. Recipe: 0.625 meat nutrition → 16 pieces, i.e. 25% more
+  input than pemmican's 0.25 meat + 0.25 plant. Campfire only for now; unlocked by the
+  vanilla Pemmican research (no new research project). Keeps an ingredients list so
+  cannibal/vegetarian/insect-meat rules apply. Human and insect meat are unticked by
+  default on the bill but allowed. Salt itself is abstracted (no salt resource).
+- **New defs use the `Nomads_` prefix.** The original items are still
+  `NomadGear_Backpack` / `NomadGear_HandCart` and the C# namespace is still `NomadGear`;
+  renaming those is pending (it breaks saves, so do it before a long playthrough or never).
+- **Tents: use Camping Stuff for now** rather than building our own. It already
+  deploys real walls, roof and floor from a packed bag. If we ever write our own:
+  interior sizes 2×3 and 3×3 (footprints 4×5 and 5×5), wood + fabric/leather, thinner-
+  than-a-cell walls as a stretch goal.
+- **Eat-at-the-fire precept: shelved.** Ideology's Tree Connection meme brings in
+  Rough Living, which covers most of it.
 
 ## Test log
 
@@ -46,14 +62,18 @@ stretches instead of building one base. Low-tech, no electricity required.
 
 ## Next up
 
+- [ ] Test salted meat: research Pemmican, add the bill at a campfire, check the
+      debug log for red errors (especially the `EatVegetarian` / `Meal_Eat` /
+      `Recipe_CookMeal` / `Meat_Megaspider` names, which weren't checked against 1.7's
+      files), check that caravans auto-pack it like pemmican.
+
 - [ ] Play a normal start: how hard is it to actually reach backpacks and carts?
       (cotton or leather, enough wood, crafting time). Adjust costs if needed.
 
 ## Ideas backlog
 
-- **Curing / salting station.** No electricity. Workbench whose recipes turn raw meat
-  into long-lasting travel food (long `daysToRotStart`). Mostly XML. Vanilla
-  pemmican is the existing reference point. Ideally light enough to pack.
+- **Curing / salting station.** Salted meat exists now (campfire recipe). A dedicated,
+  packable workstation could come later; the recipe would just gain a second `recipeUsers` entry.
 - **Foraging plants.** New wild harvestable plants added to biomes. Pure XML.
 - **Campsite.** When a caravan stops for a night or a few days, pawns automatically
   set up camp and pack it up again on departure. Likely C#; needs design.

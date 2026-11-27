@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    SALTED MEAT
+    A meat-only counterpart to vanilla pemmican, for hunter-nomads.
+    Per piece it matches pemmican: 0.05 nutrition, 0.018 kg, rots after 70 days,
+    "simple" taste (MealSimple), so no mood penalty and no bonus.
+    The difference is the recipe (see Defs/RecipeDefs/Nomads_Recipes.xml):
+    all meat, and 25% more input than pemmican.
+  -->
+  <ThingDef ParentName="ResourceBase">
+    <defName>Nomads_SaltedMeat</defName>
+    <label>salted meat</label>
+    <description>Strips of meat packed in salt and dried by the fire. Chewy and very salty, but it keeps for months without refrigeration. Great for traveling.</description>
+    <thingClass>ThingWithComps</thingClass>
+    <graphicData>
+      <texPath>Things/Item/Nomads/SaltedMeat</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <stackLimit>75</stackLimit>
+    <tickerType>Rare</tickerType>
+    <socialPropernessMatters>true</socialPropernessMatters>
+    <healthAffectsPrice>false</healthAffectsPrice>
+    <statBases>
+      <MarketValue>1.4</MarketValue>
+      <Mass>0.018</Mass>
+      <MaxHitPoints>60</MaxHitPoints>
+      <DeteriorationRate>2</DeteriorationRate>
+      <Flammability>0.6</Flammability>
+      <Beauty>-4</Beauty>
+      <Nutrition>0.05</Nutrition>
+    </statBases>
+    <thingCategories>
+      <li>FoodMeals</li>
+    </thingCategories>
+    <ingestible>
+      <foodType>Meal</foodType>
+      <preferability>MealSimple</preferability>
+      <optimalityOffsetHumanlikes>6</optimalityOffsetHumanlikes>
+      <maxNumToIngestAtOnce>20</maxNumToIngestAtOnce>
+      <ingestEffect>EatVegetarian</ingestEffect>
+      <ingestSound>Meal_Eat</ingestSound>
+    </ingestible>
+    <comps>
+      <!--
+        Ingredients: remembers which meat went in, so the game applies the usual
+        rules when it's eaten (cannibalism thoughts for human meat, meat-eating
+        and vegetarian precepts, insect-meat disgust).
+      -->
+      <li Class="CompProperties_Ingredients" />
+      <li Class="CompProperties_Rottable">
+        <daysToRotStart>70</daysToRotStart>
+        <rotDestroys>true</rotDestroys>
+      </li>
+    </comps>
+  </ThingDef>
+
+</Defs>
