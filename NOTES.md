@@ -23,6 +23,7 @@ stretches instead of building one base. Low-tech, no electricity required.
   calculation in `CollectionsMassCalculator`, which runs from several places
   (formation dialog, moving caravan) that must stay consistent. Revisit if wearing
   the cart feels wrong in play.
+  - also worth noting the backpack is not really required for the functionality here - it's really the handcart!
 - **Backpack and cart share a custom `NomadPack` apparel layer**, so they're
   mutually exclusive and don't compete with the vanilla belt slot (shield belts etc).
 - **Backpack material = tribalwear's rule (Fabric or Leathery).** Earliest sources:
