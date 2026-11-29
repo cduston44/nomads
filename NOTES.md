@@ -91,11 +91,7 @@ stretches instead of building one base. Low-tech, no electricity required.
 - **Foraging plants.** New wild harvestable plants added to biomes. Pure XML.
 - **Campsite.** When a caravan stops for a night or a few days, pawns automatically
   set up camp and pack it up again on departure. Likely C#; needs design.
-- **Tents** and/or a way for colonists to sleep outside without mood penalties.
-  Check what Ideology already offers (memes or precepts about sleeping outdoors,
-  nomadic or tribal ideoligions) and build on it rather than duplicating it.
 - Also, they should LIKE eating around a fire, and DISLIKE eating around a table. And sleeping outside?
-- ~~The cart and backpack don't see to be able to be placed in a stockpile zone. Like there is no category for them or something.~~ Fixed in 0.3.1 (they had no item category).
 - What about art? Can we turn the crafting spot into an art station, for producing "native art" that has the same positive properties as regular art but is meant to be carried?
 - **Recreation?** Nomads don't need recreation!
 - **Food** is a real problem - Pemmecian must be veggie and meat, but "meals" can be only one or the other. This is just a restatement of the first goal!
@@ -104,7 +100,10 @@ stretches instead of building one base. Low-tech, no electricity required.
 - Extra button "drop all" to make it easier when you arrive?
 - Some way to ignore alerts for your former camp? Or original colony?
 - "Caravan detected" messages are annoying...they just come get me?
-- Need the tree lovers to get the outside buff gone...but you gotta cut trees to survive! 
+- Need the tree lovers to get the outside buff gone...but you gotta cut trees to survive!
+- portable chairs? Or regular chairs?
+- Disturbed sleep debuff - shouldn't need to sleep alone, you're a nomad!
+- Cold/heat tolerance?
 
 ## Open questions
 
