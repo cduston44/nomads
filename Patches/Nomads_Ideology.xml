@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+
+  <!--
+    Unlock Rough Living: Welcomed and Temperature: Tough for the Wanderer meme.
+
+    In vanilla, both precepts have a <requiredMemes> list (Tree Connection, Pain is Virtue):
+    a precept can only be in an ideoligion that has at least one of those memes. Our meme's
+    <requireOne> can't force in a precept that's locked that way, which is why choosing
+    Wanderer didn't add them. Adding Nomads_Wanderer to each list makes them allowed
+    (and the meme's requireOne then adds them automatically).
+
+    PatchOperationAdd appends to the existing list; nothing vanilla is removed or replaced.
+    PatchOperationFindMod runs this only when the Ideology DLC is active.
+    If an xpath ever stops matching (a game update renames something), RimWorld logs a red
+    "patch operation failed" error naming this file.
+  -->
+  <Operation Class="PatchOperationFindMod">
+    <mods>
+      <li>Ideology</li>
+    </mods>
+    <match Class="PatchOperationSequence">
+      <operations>
+        <li Class="PatchOperationAdd">
+          <xpath>Defs/PreceptDef[defName="RoughLiving_Welcomed"]/requiredMemes</xpath>
+          <value>
+            <li>Nomads_Wanderer</li>
+          </value>
+        </li>
+        <li Class="PatchOperationAdd">
+          <xpath>Defs/PreceptDef[defName="Temperature_Tough"]/requiredMemes</xpath>
+          <value>
+            <li>Nomads_Wanderer</li>
+          </value>
+        </li>
+      </operations>
+    </match>
+  </Operation>
+
+</Patch>

@@ -99,6 +99,15 @@ stretches instead of building one base. Low-tech, no electricity required.
   Name and story text (`generalRules`, `descriptionMaker`) use vanilla's keys and symbols
   with our own wording. Roles: none yet.
 
+- **Precepts can be locked to memes** (2026-11-29, v0.5.1). A precept's `requiredMemes` list
+  means "only allowed if the ideoligion has one of these memes". `RoughLiving_Welcomed` and
+  `Temperature_Tough` list Tree Connection and Pain is Virtue, so Wanderer's `requireOne`
+  silently couldn't add them (0.5.0 bug). Fix: `Patches/Nomads_Ideology.xml` appends
+  `Nomads_Wanderer` to both lists (PatchOperationAdd inside PatchOperationFindMod "Ideology").
+  Lesson: any new meme that requires a vanilla precept must also unlock that precept.
+- **`patches/` → `patch-history/`.** RimWorld XML patches must be in `Patches/`; two folders
+  differing only in case break clones on Windows/macOS.
+
 ## Test log
 
 ### 2026-11-29:

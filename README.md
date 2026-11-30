@@ -34,6 +34,8 @@ The Rough Living precept's in-game description is extended to mention both.
 Welcomed** and **Temperature: Tough**, the two precepts nomads want from Tree Connection,
 without Tree Connection's "Trees: Desired", so wanderers can chop trees freely. Because it
 requires Rough Living, every Wanderer ideoligion also gets the Rough Living additions above.
+(In vanilla those two precepts are only allowed with Tree Connection or Pain is Virtue; Nomads
+adds Wanderer to that list with an XML patch in `Patches/`.)
 No special roles yet.
 
 **Living off the land: Embraced (new precept).** Add it in the ideoligion editor. Followers get:
@@ -51,10 +53,12 @@ nomads/
   Defs/ThingDefs/...               backpack, cart and salted meat definitions (tune numbers here)
   Defs/RecipeDefs/...              salted meat recipe
   Defs/Ideology/...                Ideology-only meme, thought, issue and precept (+ their settings)
+  Patches/                         XML patches to vanilla Defs (adds to them, never replaces)
   Textures/...                     placeholder 64x64 icons
   Source/Nomads/                   C# source + project: Nomads.cs (carry capacity, startup),
                                    RoughLiving.cs, LivingOffTheLand.cs
   1.7/Assemblies/                  compiled Nomads.dll goes here (created by the build)
+  patch-history/                   .patch files from development (not part of the mod; not deployed)
 ```
 
 RimWorld loads the root folders plus the folder matching the game version (`1.7/`).

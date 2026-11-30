@@ -74,7 +74,7 @@
            Text="ModDeployDir must be the mod's own folder ending in 'Nomads' (got '$(ModDeployDir)')." />
     <ItemGroup>
       <ModFiles Include="$(ModRoot)**/*"
-                Exclude="$(ModRoot).git/**;$(ModRoot)Source/**;$(ModRoot).gitignore;$(ModRoot)patches/**" />
+                Exclude="$(ModRoot).git/**;$(ModRoot)Source/**;$(ModRoot).gitignore;$(ModRoot)patch-history/**" />
     </ItemGroup>
     <RemoveDir Directories="$(ModDeployDir)" />
     <Copy SourceFiles="@(ModFiles)"

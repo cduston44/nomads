@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.1 — 2026-11-29
+
+- Fix: choosing Wanderer now adds Rough Living: Welcomed and Temperature: Tough. In vanilla
+  those precepts only allow Tree Connection or Pain is Virtue; an XML patch adds Wanderer
+  to their allowed memes (`requiredMemes`).
+- Repo: `patches/` renamed to `patch-history/`, so it can't clash with RimWorld's `Patches/`
+  folder on case-insensitive systems (Windows, macOS).
+
 ## 0.5.0 — 2026-11-29
 
 - New meme **Wanderer** (Ideology, medium impact): requires Rough Living: Welcomed and
