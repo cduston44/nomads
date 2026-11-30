@@ -1,0 +1,410 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index e4ee4b7..c936e10 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,5 +1,13 @@
+ # Changelog
+ 
++## 0.4.1 — 2026-11-29
++
++- Rough Living followers now carry their food to a nearby lit campfire to eat (preferring a
++  free chair within 5 tiles of it), instead of to a table. Toggle: `walkToFire` in
++  Nomads_Ideology.xml.
++- Repo: pre-commit hook that blocks committing decompiled game code
++  (`git config core.hooksPath hooks`).
++
+ ## 0.4.0 — 2026-11-28
+ 
+ Ideology additions (need the Ideology DLC; switched off without it):
+diff --git a/Defs/Ideology/Nomads_Ideology.xml b/Defs/Ideology/Nomads_Ideology.xml
+index 869295b..7fb8ff5 100644
+--- a/Defs/Ideology/Nomads_Ideology.xml
++++ b/Defs/Ideology/Nomads_Ideology.xml
+@@ -28,6 +28,9 @@
+     <modExtensions>
+       <li Class="Nomads.RoughLivingSettings">
+         <fireRadius>5</fireRadius>
++        <!-- Followers carry their food to a lit fire (as far as they'd walk to a table) and eat
++             within fireRadius of it, on a free chair if there is one. false = eat the vanilla way. -->
++        <walkToFire>true</walkToFire>
+         <!-- Buildings that count as a fire. Missing names are skipped, so other mods' fires can be listed. -->
+         <fireDefNames>
+           <li>Campfire</li>
+diff --git a/NOTES.md b/NOTES.md
+index 20462ce..b883cd9 100644
+--- a/NOTES.md
++++ b/NOTES.md
+@@ -76,6 +76,20 @@ stretches instead of building one base. Low-tech, no electricity required.
+   and named by the leather). Comfort 0.6 (between stool 0.5 and dining chair 0.7), 2.5 kg,
+   no research or skill, so it isn't a free dining-chair upgrade. Easy to retune.
+ 
++- **Walking to the fire: prefix on `Toils_Ingest.TryFindChairOrSpot`** (2026-11-29). Read
++  from the decompiled 1.7 `RimWorld.Toils_Ingest`: `CarryIngestibleToChewSpot`'s initAction
++  calls `TryFindChairOrSpot(pawn, food, out cell)`, then itself reserves the cell
++  (`ReserveSittableOrSpot` + `pawnDestinationReservationManager`) and paths there. So we
++  only replace the *cell choice*; all reservation/pathing stays vanilla. Max distance to the
++  fire = the food's `chairSearchRadius` (how far vanilla walks to a table). Cells are scanned
++  nearest-the-fire first: free chair (vanilla's chair rules minus "next to a table"), then a
++  standing cell. Falls back to vanilla if nothing fits.
++- **Decompiled code never goes in the repo.** Keep it in `~/rimworld-decompiled/`. The
++  `hooks/pre-commit` hook blocks staged `.cs` files declaring RimWorld/Verse/Waylith/
++  UnityEngine namespaces (tested: one-line and braces forms, file names with spaces).
++  Each clone must run `git config core.hooksPath hooks` once. Claude also scans the repo
++  for such files whenever it syncs.
++
+ ## Test log
+ 
+ ### 2026-11-29:
+@@ -100,6 +114,10 @@ stretches instead of building one base. Low-tech, no electricity required.
+ 
+ ## Next up
+ 
++- [ ] Test 0.4.1: with a lit campfire and no table nearby, Rough Living colonists carry meals
++      to the fire; with a camp chair within 5 tiles they sit on it; two colonists don't fight
++      over one chair; "ate by the fire" appears; a non-follower still uses tables.
++
+ - [ ] Test 0.4.0 (needs Ideology): log shows the detected Rough Living precept name and
+       "2 forageable plants"; no red errors (unverified names: `FurnitureWithQualityBase`,
+       `SleptOnGround`, `SleepDisturbed`, `Plant_Berry`, `Plant_HealrootWild`, IssueDef
+diff --git a/README.md b/README.md
+index 1a6c1e8..25caf2f 100644
+--- a/README.md
++++ b/README.md
+@@ -21,8 +21,12 @@ Without Ideology these are simply switched off; everything above still works.
+ penalties for eating without a table, sleeping on the ground, and sleeping in heat or cold.
+ Nomads adds two things for its followers:
+ - **No "disturbed sleep" penalty.** Nomads share sleeping space.
+-- **"Ate by the fire" (+3 mood, 1 day).** Eating any food (not drugs) within 5 tiles of a
+-  lit campfire. Colonists don't walk to the fire to eat; they get the bonus when they eat near one.
++- **They eat at the fire.** Instead of looking for a table, followers carry their food to the
++  nearest lit campfire (if it's no farther than they'd walk to a table) and eat within 5 tiles
++  of it, sitting on a free chair there if there is one. Camp chairs around a campfire make a
++  natural dining spot. If the fire is crowded or unreachable, they eat the normal way.
++- **"Ate by the fire" (+3 mood, 1 day)** for eating any food (not drugs) within 5 tiles of a
++  lit campfire.
+ 
+ The Rough Living precept's in-game description is extended to mention both.
+ 
+@@ -111,7 +115,26 @@ at the top of its file.
+ 8. Architect → Furniture has "camp chair". Colonists can sit on it at tables.
+ 9. With Ideology, the debug log should also show `[Nomads] Rough Living additions applied to
+    precept '...'` and `[Nomads] Living off the land precept loaded (2 forageable plants)`.
+-   A Rough Living colonist eating near a lit campfire gets "ate by the fire".
++   With a lit campfire nearby, Rough Living colonists carry their meals to it (camp chairs
++   there get used first) and get "ate by the fire".
++
++## Working on the code: decompiling, and the safety hook
++
++RimWorld has no modding API docs; the game's code *is* the documentation. To read a class:
++```
++dotnet tool install -g ilspycmd
++mkdir -p ~/rimworld-decompiled
++ilspycmd -t RimWorld.Toils_Ingest "/path/to/RimWorld/Assembly-CSharp.dll" > ~/rimworld-decompiled/Toils_Ingest.cs
++```
++(`ilspycmd -l c <dll> | grep Name` finds a class's full name.)
++
++**Never put decompiled files inside this repo.** It's Ludeon's code and the repo is public.
++Keep them in `~/rimworld-decompiled/`. As a safety net, the repo has a pre-commit hook that
++refuses any commit containing a `.cs` file in the game's namespaces (`RimWorld`, `Verse`, ...);
++all of our code is `namespace Nomads`. Turn it on once per clone:
++```
++git config core.hooksPath hooks
++```
+ 
+ ## Compatibility
+ 
+@@ -134,7 +157,8 @@ No recompile needed for any of these; redeploy with `dotnet msbuild -t:DeployToR
+ - `Defs/RecipeDefs/Nomads_Recipes.xml`: salted meat's meat cost (`<count>`) and output.
+ - `Defs/ThingDefs/Nomads_Furniture.xml`: camp chair cost, comfort, weight.
+ - `Defs/Ideology/Nomads_Ideology.xml`: the fire bonus (mood, radius, which buildings count
+-  as a fire) and Living off the land (yield factors, which plants count as foraging).
++  as a fire, `walkToFire` on/off) and Living off the land (yield factors, which plants count
++  as foraging).
+ 
+ ## Building for 1.6 instead
+ 
+diff --git a/Source/Nomads/RoughLiving.cs b/Source/Nomads/RoughLiving.cs
+index ee23044..ff9ee03 100644
+--- a/Source/Nomads/RoughLiving.cs
++++ b/Source/Nomads/RoughLiving.cs
+@@ -2,6 +2,7 @@ using System.Collections.Generic;
+ using HarmonyLib;
+ using RimWorld;
+ using Verse;
++using Verse.AI;
+ 
+ namespace Nomads
+ {
+@@ -40,6 +41,10 @@ namespace Nomads
+ 
+         // Extra thoughts that Rough Living should also cancel (disturbed sleep).
+         public List<string> alsoCancelThoughts = new List<string>();
++
++        // If true, followers carry their food to a lit fire to eat (see
++        // Toils_Ingest_TryFindChairOrSpot_Patch below) instead of to a table.
++        public bool walkToFire = true;
+     }
+ 
+     public static class RoughLiving
+@@ -230,4 +235,226 @@ namespace Nomads
+             eater.needs.mood.thoughts.memories.TryGainMemory(RoughLiving.ateByTheFire);
+         }
+     }
++
++    // ------------------------------------------------------------------
++    // Walking to the fire to eat.
++    //
++    // How vanilla picks where to eat (RimWorld.Toils_Ingest, 1.7):
++    //   CarryIngestibleToChewSpot builds the "carry food to an eating spot"
++    //   step. When that step starts it calls
++    //       Toils_Ingest.TryFindChairOrSpot(Pawn pawn, Thing ingestible, out IntVec3 cell)
++    //   which looks for a free chair next to a table within the food's
++    //   chairSearchRadius, or else a spot to eat standing up. The caller then
++    //   reserves that cell and starts walking there.
++    //
++    // Our PREFIX runs first. For a Rough Living follower carrying real food,
++    // if a lit fire is within the same distance they'd walk to a table, we
++    // hand back a cell within fireRadius of that fire and skip the original
++    // (return false). Vanilla's caller still does the reserving and pathing,
++    // exactly as it would for a table chair. In every other case we return
++    // true and vanilla runs unchanged.
++    //
++    // Cell choice, nearest the fire first:
++    //   1. a free chair (camp chair, stool...) within fireRadius of the fire,
++    //      checked with the same rules vanilla uses for chairs, minus "next to a table";
++    //   2. otherwise a free cell to stand and eat.
++    // ------------------------------------------------------------------
++    [HarmonyPatch(typeof(Toils_Ingest), nameof(Toils_Ingest.TryFindChairOrSpot))]
++    public static class Toils_Ingest_TryFindChairOrSpot_Patch
++    {
++        public static bool Prefix(Pawn __0, Thing __1, ref IntVec3 __2, ref bool __result)
++        {
++            Pawn pawn = __0;
++            Thing food = __1;
++
++            if (RoughLiving.ateByTheFire == null || RoughLiving.precepts.Count == 0 || !RoughLiving.settings.walkToFire)
++            {
++                return true;
++            }
++            if (pawn == null || pawn.Map == null || food == null || food.def == null || food.def.ingestible == null)
++            {
++                return true;
++            }
++            // Same food rule as the mood bonus: real food, not drugs.
++            if (!food.def.IsNutritionGivingIngestible || food.def.IsDrug)
++            {
++                return true;
++            }
++            // chairSearchRadius is how far vanilla would walk to find a table for
++            // this food; 0 means "don't look for a seat at all". We use it as the
++            // maximum distance to a fire.
++            float searchRadius = food.def.ingestible.chairSearchRadius;
++            if (searchRadius <= 0f)
++            {
++                return true;
++            }
++            if (!RoughLiving.Follows(pawn))
++            {
++                return true;
++            }
++
++            Thing fire = FindNearestLitFire(pawn, searchRadius);
++            if (fire == null)
++            {
++                return true;
++            }
++
++            IntVec3 cell;
++            if (TryFindCellNearFire(pawn, fire, out cell))
++            {
++                __2 = cell;
++                __result = true;
++                return false; // skip vanilla's table search
++            }
++            return true; // fire is crowded or unreachable: eat the normal way
++        }
++
++        private static Thing FindNearestLitFire(Pawn pawn, float searchRadius)
++        {
++            Thing best = null;
++            float bestDistSquared = float.MaxValue;
++            foreach (ThingDef fireDef in RoughLiving.fireDefs)
++            {
++                foreach (Thing fire in pawn.Map.listerThings.ThingsOfDef(fireDef))
++                {
++                    if (!pawn.Position.InHorDistOf(fire.Position, searchRadius))
++                    {
++                        continue;
++                    }
++                    CompRefuelable fuel = fire.TryGetComp<CompRefuelable>();
++                    if (fuel != null && !fuel.HasFuel)
++                    {
++                        continue;
++                    }
++                    if (pawn.IsColonist && fire.Position.Fogged(fire.Map))
++                    {
++                        continue;
++                    }
++                    float distSquared = (pawn.Position - fire.Position).LengthHorizontalSquared;
++                    if (distSquared < bestDistSquared)
++                    {
++                        best = fire;
++                        bestDistSquared = distSquared;
++                    }
++                }
++            }
++            return best;
++        }
++
++        private static bool TryFindCellNearFire(Pawn pawn, Thing fire, out IntVec3 result)
++        {
++            Map map = pawn.Map;
++            float radius = RoughLiving.settings.fireRadius;
++
++            // RadialCellsAround yields cells in order of distance from the fire.
++            // Pass 1: a free chair.
++            foreach (IntVec3 c in GenRadial.RadialCellsAround(fire.Position, radius, false))
++            {
++                if (!c.InBounds(map))
++                {
++                    continue;
++                }
++                foreach (Thing thing in c.GetThingList(map))
++                {
++                    if (thing.def.building == null || !thing.def.building.isSittable)
++                    {
++                        continue;
++                    }
++                    if (ChairUsable(pawn, thing) && GoodCell(pawn, c))
++                    {
++                        result = c;
++                        return true;
++                    }
++                }
++            }
++
++            // Pass 2: a free cell to stand and eat (skipping chair cells, handled above).
++            foreach (IntVec3 c in GenRadial.RadialCellsAround(fire.Position, radius, false))
++            {
++                if (!c.InBounds(map) || !c.Standable(map))
++                {
++                    continue;
++                }
++                bool hasChair = false;
++                foreach (Thing thing in c.GetThingList(map))
++                {
++                    if (thing.def.building != null && thing.def.building.isSittable)
++                    {
++                        hasChair = true;
++                        break;
++                    }
++                }
++                if (hasChair)
++                {
++                    continue;
++                }
++                if (GoodCell(pawn, c))
++                {
++                    result = c;
++                    return true;
++                }
++            }
++
++            result = IntVec3.Invalid;
++            return false;
++        }
++
++        // Vanilla's chair rules (BaseChairValidator in Toils_Ingest), minus
++        // "must be next to a table".
++        private static bool ChairUsable(Pawn pawn, Thing chair)
++        {
++            if (chair.Faction != pawn.Faction && pawn.Faction != null && pawn.Faction.IsPlayer)
++            {
++                return false;
++            }
++            if (chair.IsForbidden(pawn))
++            {
++                return false;
++            }
++            if (!pawn.CanReserve(chair))
++            {
++                return false;
++            }
++            if (!chair.IsSociallyProper(pawn))
++            {
++                return false;
++            }
++            if (chair.IsBurning())
++            {
++                return false;
++            }
++            if (chair.HostileTo(pawn))
++            {
++                return false;
++            }
++            return true;
++        }
++
++        // A cell the pawn can actually claim and walk to safely.
++        private static bool GoodCell(Pawn pawn, IntVec3 c)
++        {
++            Map map = pawn.Map;
++            if (c.IsForbidden(pawn))
++            {
++                return false;
++            }
++            if (pawn.IsColonist && c.Fogged(map))
++            {
++                return false;
++            }
++            if (c.GetDangerFor(pawn, map) != Danger.None)
++            {
++                return false;
++            }
++            if (!pawn.CanReserveSittableOrSpot(c))
++            {
++                return false;
++            }
++            if (!pawn.CanReach(c, PathEndMode.OnCell, Danger.Some))
++            {
++                return false;
++            }
++            return true;
++        }
++    }
+ }
+diff --git a/hooks/pre-commit b/hooks/pre-commit
+new file mode 100755
+index 0000000..2414a85
+--- /dev/null
++++ b/hooks/pre-commit
+@@ -0,0 +1,29 @@
++#!/bin/sh
++# Nomads pre-commit hook: refuse to commit decompiled RimWorld code.
++#
++# Why: decompiled game source (from ilspycmd) is Ludeon's code, and this repo is public.
++# How: all of our C# uses `namespace Nomads`. Decompiled game code declares
++#      `namespace RimWorld`, `namespace Verse` (or sub-namespaces like Verse.AI),
++#      in either the braces form or the one-line `namespace X;` form ILSpy writes.
++#      Any staged .cs file declaring one of those blocks the commit.
++#
++# Setup (once per clone):   git config core.hooksPath hooks
++# Bypass (don't):           git commit --no-verify
++
++# Read staged file names one per line (safe for names containing spaces).
++bad=$(git diff --cached --name-only --diff-filter=ACMR -- '*.cs' | while IFS= read -r f; do
++    # ":$f" = the version of the file that is staged, i.e. what would be committed.
++    if git show ":$f" | grep -Eq '^[[:space:]]*namespace[[:space:]]+(RimWorld|Verse|Waylith|UnityEngine)([.;{[:space:]]|$)'; then
++        printf '\n  %s' "$f"
++    fi
++done)
++
++if [ -n "$bad" ]; then
++    echo "pre-commit: BLOCKED. These staged files look like decompiled game code:$bad" >&2
++    echo "" >&2
++    echo "Unstage them and move them outside the repo, e.g.:" >&2
++    echo "  git restore --staged <file>" >&2
++    echo "  mv <file> ~/rimworld-decompiled/" >&2
++    exit 1
++fi
++exit 0

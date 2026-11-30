@@ -28,6 +28,9 @@
     <modExtensions>
       <li Class="Nomads.RoughLivingSettings">
         <fireRadius>5</fireRadius>
+        <!-- Followers carry their food to a lit fire (as far as they'd walk to a table) and eat
+             within fireRadius of it, on a free chair if there is one. false = eat the vanilla way. -->
+        <walkToFire>true</walkToFire>
         <!-- Buildings that count as a fire. Missing names are skipped, so other mods' fires can be listed. -->
         <fireDefNames>
           <li>Campfire</li>

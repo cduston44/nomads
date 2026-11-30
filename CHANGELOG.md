@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.1 — 2026-11-29
+
+- Rough Living followers now carry their food to a nearby lit campfire to eat (preferring a
+  free chair within 5 tiles of it), instead of to a table. Toggle: `walkToFire` in
+  Nomads_Ideology.xml.
+- Repo: pre-commit hook that blocks committing decompiled game code
+  (`git config core.hooksPath hooks`).
+
 ## 0.4.0 — 2026-11-28
 
 Ideology additions (need the Ideology DLC; switched off without it):

@@ -76,6 +76,20 @@ stretches instead of building one base. Low-tech, no electricity required.
   and named by the leather). Comfort 0.6 (between stool 0.5 and dining chair 0.7), 2.5 kg,
   no research or skill, so it isn't a free dining-chair upgrade. Easy to retune.
 
+- **Walking to the fire: prefix on `Toils_Ingest.TryFindChairOrSpot`** (2026-11-29). Read
+  from the decompiled 1.7 `RimWorld.Toils_Ingest`: `CarryIngestibleToChewSpot`'s initAction
+  calls `TryFindChairOrSpot(pawn, food, out cell)`, then itself reserves the cell
+  (`ReserveSittableOrSpot` + `pawnDestinationReservationManager`) and paths there. So we
+  only replace the *cell choice*; all reservation/pathing stays vanilla. Max distance to the
+  fire = the food's `chairSearchRadius` (how far vanilla walks to a table). Cells are scanned
+  nearest-the-fire first: free chair (vanilla's chair rules minus "next to a table"), then a
+  standing cell. Falls back to vanilla if nothing fits.
+- **Decompiled code never goes in the repo.** Keep it in `~/rimworld-decompiled/`. The
+  `hooks/pre-commit` hook blocks staged `.cs` files declaring RimWorld/Verse/Waylith/
+  UnityEngine namespaces (tested: one-line and braces forms, file names with spaces).
+  Each clone must run `git config core.hooksPath hooks` once. Claude also scans the repo
+  for such files whenever it syncs.
+
 ## Test log
 
 ### 2026-11-29:
@@ -99,6 +113,10 @@ stretches instead of building one base. Low-tech, no electricity required.
   `-c Release -p:...` needs the space and dash.
 
 ## Next up
+
+- [ ] Test 0.4.1: with a lit campfire and no table nearby, Rough Living colonists carry meals
+      to the fire; with a camp chair within 5 tiles they sit on it; two colonists don't fight
+      over one chair; "ate by the fire" appears; a non-follower still uses tables.
 
 - [ ] Test 0.4.0 (needs Ideology): log shows the detected Rough Living precept name and
       "2 forageable plants"; no red errors (unverified names: `FurnitureWithQualityBase`,

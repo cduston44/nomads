@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using HarmonyLib;
 using RimWorld;
 using Verse;
+using Verse.AI;
 
 namespace Nomads
 {
@@ -40,6 +41,10 @@ namespace Nomads
 
         // Extra thoughts that Rough Living should also cancel (disturbed sleep).
         public List<string> alsoCancelThoughts = new List<string>();
+
+        // If true, followers carry their food to a lit fire to eat (see
+        // Toils_Ingest_TryFindChairOrSpot_Patch below) instead of to a table.
+        public bool walkToFire = true;
     }
 
     public static class RoughLiving
@@ -228,6 +233,228 @@ namespace Nomads
             }
 
             eater.needs.mood.thoughts.memories.TryGainMemory(RoughLiving.ateByTheFire);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Walking to the fire to eat.
+    //
+    // How vanilla picks where to eat (RimWorld.Toils_Ingest, 1.7):
+    //   CarryIngestibleToChewSpot builds the "carry food to an eating spot"
+    //   step. When that step starts it calls
+    //       Toils_Ingest.TryFindChairOrSpot(Pawn pawn, Thing ingestible, out IntVec3 cell)
+    //   which looks for a free chair next to a table within the food's
+    //   chairSearchRadius, or else a spot to eat standing up. The caller then
+    //   reserves that cell and starts walking there.
+    //
+    // Our PREFIX runs first. For a Rough Living follower carrying real food,
+    // if a lit fire is within the same distance they'd walk to a table, we
+    // hand back a cell within fireRadius of that fire and skip the original
+    // (return false). Vanilla's caller still does the reserving and pathing,
+    // exactly as it would for a table chair. In every other case we return
+    // true and vanilla runs unchanged.
+    //
+    // Cell choice, nearest the fire first:
+    //   1. a free chair (camp chair, stool...) within fireRadius of the fire,
+    //      checked with the same rules vanilla uses for chairs, minus "next to a table";
+    //   2. otherwise a free cell to stand and eat.
+    // ------------------------------------------------------------------
+    [HarmonyPatch(typeof(Toils_Ingest), nameof(Toils_Ingest.TryFindChairOrSpot))]
+    public static class Toils_Ingest_TryFindChairOrSpot_Patch
+    {
+        public static bool Prefix(Pawn __0, Thing __1, ref IntVec3 __2, ref bool __result)
+        {
+            Pawn pawn = __0;
+            Thing food = __1;
+
+            if (RoughLiving.ateByTheFire == null || RoughLiving.precepts.Count == 0 || !RoughLiving.settings.walkToFire)
+            {
+                return true;
+            }
+            if (pawn == null || pawn.Map == null || food == null || food.def == null || food.def.ingestible == null)
+            {
+                return true;
+            }
+            // Same food rule as the mood bonus: real food, not drugs.
+            if (!food.def.IsNutritionGivingIngestible || food.def.IsDrug)
+            {
+                return true;
+            }
+            // chairSearchRadius is how far vanilla would walk to find a table for
+            // this food; 0 means "don't look for a seat at all". We use it as the
+            // maximum distance to a fire.
+            float searchRadius = food.def.ingestible.chairSearchRadius;
+            if (searchRadius <= 0f)
+            {
+                return true;
+            }
+            if (!RoughLiving.Follows(pawn))
+            {
+                return true;
+            }
+
+            Thing fire = FindNearestLitFire(pawn, searchRadius);
+            if (fire == null)
+            {
+                return true;
+            }
+
+            IntVec3 cell;
+            if (TryFindCellNearFire(pawn, fire, out cell))
+            {
+                __2 = cell;
+                __result = true;
+                return false; // skip vanilla's table search
+            }
+            return true; // fire is crowded or unreachable: eat the normal way
+        }
+
+        private static Thing FindNearestLitFire(Pawn pawn, float searchRadius)
+        {
+            Thing best = null;
+            float bestDistSquared = float.MaxValue;
+            foreach (ThingDef fireDef in RoughLiving.fireDefs)
+            {
+                foreach (Thing fire in pawn.Map.listerThings.ThingsOfDef(fireDef))
+                {
+                    if (!pawn.Position.InHorDistOf(fire.Position, searchRadius))
+                    {
+                        continue;
+                    }
+                    CompRefuelable fuel = fire.TryGetComp<CompRefuelable>();
+                    if (fuel != null && !fuel.HasFuel)
+                    {
+                        continue;
+                    }
+                    if (pawn.IsColonist && fire.Position.Fogged(fire.Map))
+                    {
+                        continue;
+                    }
+                    float distSquared = (pawn.Position - fire.Position).LengthHorizontalSquared;
+                    if (distSquared < bestDistSquared)
+                    {
+                        best = fire;
+                        bestDistSquared = distSquared;
+                    }
+                }
+            }
+            return best;
+        }
+
+        private static bool TryFindCellNearFire(Pawn pawn, Thing fire, out IntVec3 result)
+        {
+            Map map = pawn.Map;
+            float radius = RoughLiving.settings.fireRadius;
+
+            // RadialCellsAround yields cells in order of distance from the fire.
+            // Pass 1: a free chair.
+            foreach (IntVec3 c in GenRadial.RadialCellsAround(fire.Position, radius, false))
+            {
+                if (!c.InBounds(map))
+                {
+                    continue;
+                }
+                foreach (Thing thing in c.GetThingList(map))
+                {
+                    if (thing.def.building == null || !thing.def.building.isSittable)
+                    {
+                        continue;
+                    }
+                    if (ChairUsable(pawn, thing) && GoodCell(pawn, c))
+                    {
+                        result = c;
+                        return true;
+                    }
+                }
+            }
+
+            // Pass 2: a free cell to stand and eat (skipping chair cells, handled above).
+            foreach (IntVec3 c in GenRadial.RadialCellsAround(fire.Position, radius, false))
+            {
+                if (!c.InBounds(map) || !c.Standable(map))
+                {
+                    continue;
+                }
+                bool hasChair = false;
+                foreach (Thing thing in c.GetThingList(map))
+                {
+                    if (thing.def.building != null && thing.def.building.isSittable)
+                    {
+                        hasChair = true;
+                        break;
+                    }
+                }
+                if (hasChair)
+                {
+                    continue;
+                }
+                if (GoodCell(pawn, c))
+                {
+                    result = c;
+                    return true;
+                }
+            }
+
+            result = IntVec3.Invalid;
+            return false;
+        }
+
+        // Vanilla's chair rules (BaseChairValidator in Toils_Ingest), minus
+        // "must be next to a table".
+        private static bool ChairUsable(Pawn pawn, Thing chair)
+        {
+            if (chair.Faction != pawn.Faction && pawn.Faction != null && pawn.Faction.IsPlayer)
+            {
+                return false;
+            }
+            if (chair.IsForbidden(pawn))
+            {
+                return false;
+            }
+            if (!pawn.CanReserve(chair))
+            {
+                return false;
+            }
+            if (!chair.IsSociallyProper(pawn))
+            {
+                return false;
+            }
+            if (chair.IsBurning())
+            {
+                return false;
+            }
+            if (chair.HostileTo(pawn))
+            {
+                return false;
+            }
+            return true;
+        }
+
+        // A cell the pawn can actually claim and walk to safely.
+        private static bool GoodCell(Pawn pawn, IntVec3 c)
+        {
+            Map map = pawn.Map;
+            if (c.IsForbidden(pawn))
+            {
+                return false;
+            }
+            if (pawn.IsColonist && c.Fogged(map))
+            {
+                return false;
+            }
+            if (c.GetDangerFor(pawn, map) != Danger.None)
+            {
+                return false;
+            }
+            if (!pawn.CanReserveSittableOrSpot(c))
+            {
+                return false;
+            }
+            if (!pawn.CanReach(c, PathEndMode.OnCell, Danger.Some))
+            {
+                return false;
+            }
+            return true;
         }
     }
 }

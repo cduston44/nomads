@@ -21,8 +21,12 @@ Without Ideology these are simply switched off; everything above still works.
 penalties for eating without a table, sleeping on the ground, and sleeping in heat or cold.
 Nomads adds two things for its followers:
 - **No "disturbed sleep" penalty.** Nomads share sleeping space.
-- **"Ate by the fire" (+3 mood, 1 day).** Eating any food (not drugs) within 5 tiles of a
-  lit campfire. Colonists don't walk to the fire to eat; they get the bonus when they eat near one.
+- **They eat at the fire.** Instead of looking for a table, followers carry their food to the
+  nearest lit campfire (if it's no farther than they'd walk to a table) and eat within 5 tiles
+  of it, sitting on a free chair there if there is one. Camp chairs around a campfire make a
+  natural dining spot. If the fire is crowded or unreachable, they eat the normal way.
+- **"Ate by the fire" (+3 mood, 1 day)** for eating any food (not drugs) within 5 tiles of a
+  lit campfire.
 
 The Rough Living precept's in-game description is extended to mention both.
 
@@ -111,7 +115,26 @@ at the top of its file.
 8. Architect → Furniture has "camp chair". Colonists can sit on it at tables.
 9. With Ideology, the debug log should also show `[Nomads] Rough Living additions applied to
    precept '...'` and `[Nomads] Living off the land precept loaded (2 forageable plants)`.
-   A Rough Living colonist eating near a lit campfire gets "ate by the fire".
+   With a lit campfire nearby, Rough Living colonists carry their meals to it (camp chairs
+   there get used first) and get "ate by the fire".
+
+## Working on the code: decompiling, and the safety hook
+
+RimWorld has no modding API docs; the game's code *is* the documentation. To read a class:
+```
+dotnet tool install -g ilspycmd
+mkdir -p ~/rimworld-decompiled
+ilspycmd -t RimWorld.Toils_Ingest "/path/to/RimWorld/Assembly-CSharp.dll" > ~/rimworld-decompiled/Toils_Ingest.cs
+```
+(`ilspycmd -l c <dll> | grep Name` finds a class's full name.)
+
+**Never put decompiled files inside this repo.** It's Ludeon's code and the repo is public.
+Keep them in `~/rimworld-decompiled/`. As a safety net, the repo has a pre-commit hook that
+refuses any commit containing a `.cs` file in the game's namespaces (`RimWorld`, `Verse`, ...);
+all of our code is `namespace Nomads`. Turn it on once per clone:
+```
+git config core.hooksPath hooks
+```
 
 ## Compatibility
 
@@ -134,7 +157,8 @@ No recompile needed for any of these; redeploy with `dotnet msbuild -t:DeployToR
 - `Defs/RecipeDefs/Nomads_Recipes.xml`: salted meat's meat cost (`<count>`) and output.
 - `Defs/ThingDefs/Nomads_Furniture.xml`: camp chair cost, comfort, weight.
 - `Defs/Ideology/Nomads_Ideology.xml`: the fire bonus (mood, radius, which buildings count
-  as a fire) and Living off the land (yield factors, which plants count as foraging).
+  as a fire, `walkToFire` on/off) and Living off the land (yield factors, which plants count
+  as foraging).
 
 ## Building for 1.6 instead
 
