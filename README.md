@@ -30,6 +30,12 @@ Nomads adds two things for its followers:
 
 The Rough Living precept's in-game description is extended to mention both.
 
+**Wanderer (new meme, medium impact).** For nomad ideoligions: it requires **Rough Living:
+Welcomed** and **Temperature: Tough**, the two precepts nomads want from Tree Connection,
+without Tree Connection's "Trees: Desired", so wanderers can chop trees freely. Because it
+requires Rough Living, every Wanderer ideoligion also gets the Rough Living additions above.
+No special roles yet.
+
 **Living off the land: Embraced (new precept).** Add it in the ideoligion editor. Followers get:
 - **+50% meat and leather** from animals they butcher.
 - **+50% harvest** from berry bushes and wild healroot that they pick.
@@ -44,7 +50,7 @@ nomads/
   Defs/ApparelLayerDefs/...        the new "pack" slot
   Defs/ThingDefs/...               backpack, cart and salted meat definitions (tune numbers here)
   Defs/RecipeDefs/...              salted meat recipe
-  Defs/Ideology/...                Ideology-only thought, issue and precept (+ their settings)
+  Defs/Ideology/...                Ideology-only meme, thought, issue and precept (+ their settings)
   Textures/...                     placeholder 64x64 icons
   Source/Nomads/                   C# source + project: Nomads.cs (carry capacity, startup),
                                    RoughLiving.cs, LivingOffTheLand.cs
@@ -117,6 +123,8 @@ at the top of its file.
    precept '...'` and `[Nomads] Living off the land precept loaded (2 forageable plants)`.
    With a lit campfire nearby, Rough Living colonists carry their meals to it (camp chairs
    there get used first) and get "ate by the fire".
+10. In the ideoligion editor, the Wanderer meme is offered; picking it adds Rough Living:
+    Welcomed and Temperature: Tough as required precepts.
 
 ## Working on the code: decompiling, and the safety hook
 

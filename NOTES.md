@@ -90,6 +90,15 @@ stretches instead of building one base. Low-tech, no electricity required.
   Each clone must run `git config core.hooksPath hooks` once. Claude also scans the repo
   for such files whenever it syncs.
 
+- **Wanderer meme** (2026-11-29, v0.5.0). Structure copied from vanilla Tree Connection
+  (`Data/Ideology/Defs/MemeDefs/Memes_Misc.xml`): `impact` 2 = medium (Tree Connection is 3),
+  `requireOne` is a list of one-item lists, so two entries = both precepts required.
+  Vanilla defNames confirmed from game files: `RoughLiving_Welcomed` (issue `RoughLiving`),
+  `Temperature_Tough` (issue `Temperature`). Rough Living auto-detection found the same
+  name, so it's left on auto. Icon is an original hooded traveler, not a hobbit (Tolkien's).
+  Name and story text (`generalRules`, `descriptionMaker`) use vanilla's keys and symbols
+  with our own wording. Roles: none yet.
+
 ## Test log
 
 ### 2026-11-29:
@@ -113,6 +122,10 @@ stretches instead of building one base. Low-tech, no electricity required.
   `-c Release -p:...` needs the space and dash.
 
 ## Next up
+
+- [ ] Test 0.5.0: Wanderer appears in the meme list with its icon; picking it forces Rough
+      Living: Welcomed and Temperature: Tough; no red errors; generate a few random
+      ideoligion names/descriptions with Wanderer to see our text show up.
 
 - [ ] Test 0.4.1: with a lit campfire and no table nearby, Rough Living colonists carry meals
       to the fire; with a camp chair within 5 tiles they sit on it; two colonists don't fight

@@ -1,0 +1,323 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index c936e10..91907ce 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,5 +1,11 @@
+ # Changelog
+ 
++## 0.5.0 — 2026-11-29
++
++- New meme **Wanderer** (Ideology, medium impact): requires Rough Living: Welcomed and
++  Temperature: Tough, without Tree Connection's tree requirements. Original icon
++  (hooded traveler with pack and staff) and its own ideoligion name and story text.
++
+ ## 0.4.1 — 2026-11-29
+ 
+ - Rough Living followers now carry their food to a nearby lit campfire to eat (preferring a
+diff --git a/Defs/Ideology/Nomads_Memes.xml b/Defs/Ideology/Nomads_Memes.xml
+new file mode 100644
+index 0000000..e3ef450
+--- /dev/null
++++ b/Defs/Ideology/Nomads_Memes.xml
+@@ -0,0 +1,88 @@
++<?xml version="1.0" encoding="utf-8"?>
++<Defs>
++
++  <!--
++    WANDERER (meme)
++    Structure copied from vanilla Tree Connection (Data/Ideology/Defs/MemeDefs/Memes_Misc.xml, 1.7):
++      - impact: 1 low, 2 medium, 3 high (Tree Connection is 3)
++      - requireOne: a list of one-item lists; each inner list is "at least one of these",
++        so two inner lists = both precepts required.
++    It requires the same two precepts nomads want from Tree Connection (Rough Living: Welcomed,
++    Temperature: Tough) without Trees: Desired, so wanderers can chop trees freely.
++    Requiring Rough Living also switches on Nomads' Rough Living additions (no disturbed sleep,
++    eating at the fire) for every Wanderer ideoligion.
++    No roles for now.
++
++    generalRules feed the generated names and terms of an ideoligion with this meme;
++    descriptionMaker lines are used when the game writes its founding story. The keys and
++    [bracketed] symbols follow the vanilla meme; the text is ours.
++  -->
++  <MemeDef MayRequire="Ludeon.RimWorld.Ideology">
++    <defName>Nomads_Wanderer</defName>
++    <label>wanderer</label>
++    <description>Home is the road. We put down no roots: we carry what we need, sleep where the night finds us, and endure whatever weather the land brings.</description>
++    <iconPath>UI/Memes/Nomads_Wanderer</iconPath>
++    <groupDef>Misc</groupDef>
++    <impact>2</impact>
++    <renderOrder>121</renderOrder>
++    <requireOne>
++      <li>
++        <li>RoughLiving_Welcomed</li>
++      </li>
++      <li>
++        <li>Temperature_Tough</li>
++      </li>
++    </requireOne>
++    <generalRules>
++      <rulesStrings>
++        <li>memeCreed->road</li>
++        <li>memeCreed->trail</li>
++        <li>memeCreed->path</li>
++        <li>memeCreed->horizon</li>
++        <li>memeCreed->wayfaring</li>
++        <li>memeConcept->wandering</li>
++        <li>memeConcept->the open road</li>
++        <li>memeAdjective->roaming</li>
++        <li>memeAdjective->footloose</li>
++        <li>memeHyphenPrefix->road</li>
++        <li>memeHyphenPrefix->trail</li>
++        <li>memeHyphenPrefix->way</li>
++        <li>memeLeaderNoun->pathfinder</li>
++        <li>memeLeaderNoun->trailwarden</li>
++        <li>memeLeaderNoun->wayleader</li>
++        <li>memeLeaderAdjective->wandering</li>
++        <li>memeLeaderAdjective->far-walking</li>
++        <li>memeMoralist->waykeeper</li>
++      </rulesStrings>
++    </generalRules>
++    <descriptionMaker>
++      <rules>
++        <rulesStrings>
++          <!-- theist myth -->
++          <li>creation(tag=meme_Nomads_Wanderer)        ->[deity0_name] walked the world before there was any world to walk, and every step became a road. This is how we know [deity0_objective]: by following.</li>
++          <li>episode(uses=1,tag=meme_Nomads_Wanderer)  ->[deity0_name] gave [deity0_possessive] people feet instead of roots, and a horizon that never stays still.</li>
++          <!-- theist founder -->
++          <li>intro(tag=meme_Nomads_Wanderer)           ->The first wayfarers never meant to stop at the [place_summary] [place_name]. They camped there one night under the [deity0_type] [deity0_name]'s stars, and moved on at dawn.</li>
++          <li>conflict(tag=meme_Nomads_Wanderer)        ->A grasping [foeLeader] built walls across the old trails and called the land [foeLeader_possessive] own, and the [memberNamePlural] had nowhere left to walk.</li>
++          <li>founderJoin(tag=meme_Nomads_Wanderer)     ->The prophet [founderName] was born by a roadside fire and carried on [founder_possessive] mother's back before [founder_possessive] first word.</li>
++          <li>victory(tag=meme_Nomads_Wanderer)         ->[founderName] led the [memberNamePlural] around the walls of the [place_powerCenter] by paths the [foeLeader] had never seen, and left [foeLeader_possessive] fortress guarding nothing.</li>
++          <!-- ideological founder -->
++          <li>setup(tag=meme_Nomads_Wanderer)           ->In a world of fences and deeds and locked doors, [founderName] shouldered a pack, walked away from all of it, and founded our movement on the move.</li>
++          <li>story(uses=1,tag=meme_Nomads_Wanderer)    ->[founderName] shared [founder_possessive] fire with every traveler who reached it, and asked nothing but a story in return.</li>
++          <!-- ideological lesson -->
++          <li>lessonIntro(tag=meme_Nomads_Wanderer)         ->I learned this somewhere between one camp and the next, which is where most true things are learned:</li>
++          <li>lesson(tag=meme_Nomads_Wanderer)              ->a person who owns only what they can carry can never be robbed of much</li>
++          <li>lessonReinforcement(tag=meme_Nomads_Wanderer) ->Pack light, and keep walking.</li>
++          <!-- archist -->
++          <li>archistBasis(tag=meme_Nomads_Wanderer)    ->The archotechs never stay in one form for long. Like wanderers, they move on before the world can hold them.</li>
++          <li>archistFact(tag=meme_Nomads_Wanderer)     ->The archotechs first spread between the stars along the routes of ancient nomads.</li>
++          <li>archistProphecy(tag=meme_Nomads_Wanderer) ->[inTheEnd], the archotechs will open roads between every world. Those who learned to travel light will walk them; those bound to their walls will be left behind.</li>
++          <!-- animist -->
++          <li>animistFact(tag=meme_Nomads_Wanderer)     ->The spirits of the road walk beside those who keep moving, and abandon those who settle.</li>
++          <li>animistFact(tag=meme_Nomads_Wanderer)     ->Every campfire has a spirit that remembers everyone who ever slept beside it.</li>
++        </rulesStrings>
++      </rules>
++    </descriptionMaker>
++  </MemeDef>
++
++</Defs>
+diff --git a/NOTES.md b/NOTES.md
+index b883cd9..dbe22b3 100644
+--- a/NOTES.md
++++ b/NOTES.md
+@@ -90,6 +90,15 @@ stretches instead of building one base. Low-tech, no electricity required.
+   Each clone must run `git config core.hooksPath hooks` once. Claude also scans the repo
+   for such files whenever it syncs.
+ 
++- **Wanderer meme** (2026-11-29, v0.5.0). Structure copied from vanilla Tree Connection
++  (`Data/Ideology/Defs/MemeDefs/Memes_Misc.xml`): `impact` 2 = medium (Tree Connection is 3),
++  `requireOne` is a list of one-item lists, so two entries = both precepts required.
++  Vanilla defNames confirmed from game files: `RoughLiving_Welcomed` (issue `RoughLiving`),
++  `Temperature_Tough` (issue `Temperature`). Rough Living auto-detection found the same
++  name, so it's left on auto. Icon is an original hooded traveler, not a hobbit (Tolkien's).
++  Name and story text (`generalRules`, `descriptionMaker`) use vanilla's keys and symbols
++  with our own wording. Roles: none yet.
++
+ ## Test log
+ 
+ ### 2026-11-29:
+@@ -114,6 +123,10 @@ stretches instead of building one base. Low-tech, no electricity required.
+ 
+ ## Next up
+ 
++- [ ] Test 0.5.0: Wanderer appears in the meme list with its icon; picking it forces Rough
++      Living: Welcomed and Temperature: Tough; no red errors; generate a few random
++      ideoligion names/descriptions with Wanderer to see our text show up.
++
+ - [ ] Test 0.4.1: with a lit campfire and no table nearby, Rough Living colonists carry meals
+       to the fire; with a camp chair within 5 tiles they sit on it; two colonists don't fight
+       over one chair; "ate by the fire" appears; a non-follower still uses tables.
+diff --git a/README.md b/README.md
+index 25caf2f..8b6c38f 100644
+--- a/README.md
++++ b/README.md
+@@ -30,6 +30,12 @@ Nomads adds two things for its followers:
+ 
+ The Rough Living precept's in-game description is extended to mention both.
+ 
++**Wanderer (new meme, medium impact).** For nomad ideoligions: it requires **Rough Living:
++Welcomed** and **Temperature: Tough**, the two precepts nomads want from Tree Connection,
++without Tree Connection's "Trees: Desired", so wanderers can chop trees freely. Because it
++requires Rough Living, every Wanderer ideoligion also gets the Rough Living additions above.
++No special roles yet.
++
+ **Living off the land: Embraced (new precept).** Add it in the ideoligion editor. Followers get:
+ - **+50% meat and leather** from animals they butcher.
+ - **+50% harvest** from berry bushes and wild healroot that they pick.
+@@ -44,7 +50,7 @@ nomads/
+   Defs/ApparelLayerDefs/...        the new "pack" slot
+   Defs/ThingDefs/...               backpack, cart and salted meat definitions (tune numbers here)
+   Defs/RecipeDefs/...              salted meat recipe
+-  Defs/Ideology/...                Ideology-only thought, issue and precept (+ their settings)
++  Defs/Ideology/...                Ideology-only meme, thought, issue and precept (+ their settings)
+   Textures/...                     placeholder 64x64 icons
+   Source/Nomads/                   C# source + project: Nomads.cs (carry capacity, startup),
+                                    RoughLiving.cs, LivingOffTheLand.cs
+@@ -117,6 +123,8 @@ at the top of its file.
+    precept '...'` and `[Nomads] Living off the land precept loaded (2 forageable plants)`.
+    With a lit campfire nearby, Rough Living colonists carry their meals to it (camp chairs
+    there get used first) and get "ate by the fire".
++10. In the ideoligion editor, the Wanderer meme is offered; picking it adds Rough Living:
++    Welcomed and Temperature: Tough as required precepts.
+ 
+ ## Working on the code: decompiling, and the safety hook
+ 
+diff --git a/Textures/UI/Memes/Nomads_Wanderer.png b/Textures/UI/Memes/Nomads_Wanderer.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..c2824582bb41a4314b37c0b0e7528eb5fe8ef6fc
+GIT binary patch
+literal 7165
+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
+
+literal 0
+HcmV?d00001
+

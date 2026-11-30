@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    WANDERER (meme)
+    Structure copied from vanilla Tree Connection (Data/Ideology/Defs/MemeDefs/Memes_Misc.xml, 1.7):
+      - impact: 1 low, 2 medium, 3 high (Tree Connection is 3)
+      - requireOne: a list of one-item lists; each inner list is "at least one of these",
+        so two inner lists = both precepts required.
+    It requires the same two precepts nomads want from Tree Connection (Rough Living: Welcomed,
+    Temperature: Tough) without Trees: Desired, so wanderers can chop trees freely.
+    Requiring Rough Living also switches on Nomads' Rough Living additions (no disturbed sleep,
+    eating at the fire) for every Wanderer ideoligion.
+    No roles for now.
+
+    generalRules feed the generated names and terms of an ideoligion with this meme;
+    descriptionMaker lines are used when the game writes its founding story. The keys and
+    [bracketed] symbols follow the vanilla meme; the text is ours.
+  -->
+  <MemeDef MayRequire="Ludeon.RimWorld.Ideology">
+    <defName>Nomads_Wanderer</defName>
+    <label>wanderer</label>
+    <description>Home is the road. We put down no roots: we carry what we need, sleep where the night finds us, and endure whatever weather the land brings.</description>
+    <iconPath>UI/Memes/Nomads_Wanderer</iconPath>
+    <groupDef>Misc</groupDef>
+    <impact>2</impact>
+    <renderOrder>121</renderOrder>
+    <requireOne>
+      <li>
+        <li>RoughLiving_Welcomed</li>
+      </li>
+      <li>
+        <li>Temperature_Tough</li>
+      </li>
+    </requireOne>
+    <generalRules>
+      <rulesStrings>
+        <li>memeCreed->road</li>
+        <li>memeCreed->trail</li>
+        <li>memeCreed->path</li>
+        <li>memeCreed->horizon</li>
+        <li>memeCreed->wayfaring</li>
+        <li>memeConcept->wandering</li>
+        <li>memeConcept->the open road</li>
+        <li>memeAdjective->roaming</li>
+        <li>memeAdjective->footloose</li>
+        <li>memeHyphenPrefix->road</li>
+        <li>memeHyphenPrefix->trail</li>
+        <li>memeHyphenPrefix->way</li>
+        <li>memeLeaderNoun->pathfinder</li>
+        <li>memeLeaderNoun->trailwarden</li>
+        <li>memeLeaderNoun->wayleader</li>
+        <li>memeLeaderAdjective->wandering</li>
+        <li>memeLeaderAdjective->far-walking</li>
+        <li>memeMoralist->waykeeper</li>
+      </rulesStrings>
+    </generalRules>
+    <descriptionMaker>
+      <rules>
+        <rulesStrings>
+          <!-- theist myth -->
+          <li>creation(tag=meme_Nomads_Wanderer)        ->[deity0_name] walked the world before there was any world to walk, and every step became a road. This is how we know [deity0_objective]: by following.</li>
+          <li>episode(uses=1,tag=meme_Nomads_Wanderer)  ->[deity0_name] gave [deity0_possessive] people feet instead of roots, and a horizon that never stays still.</li>
+          <!-- theist founder -->
+          <li>intro(tag=meme_Nomads_Wanderer)           ->The first wayfarers never meant to stop at the [place_summary] [place_name]. They camped there one night under the [deity0_type] [deity0_name]'s stars, and moved on at dawn.</li>
+          <li>conflict(tag=meme_Nomads_Wanderer)        ->A grasping [foeLeader] built walls across the old trails and called the land [foeLeader_possessive] own, and the [memberNamePlural] had nowhere left to walk.</li>
+          <li>founderJoin(tag=meme_Nomads_Wanderer)     ->The prophet [founderName] was born by a roadside fire and carried on [founder_possessive] mother's back before [founder_possessive] first word.</li>
+          <li>victory(tag=meme_Nomads_Wanderer)         ->[founderName] led the [memberNamePlural] around the walls of the [place_powerCenter] by paths the [foeLeader] had never seen, and left [foeLeader_possessive] fortress guarding nothing.</li>
+          <!-- ideological founder -->
+          <li>setup(tag=meme_Nomads_Wanderer)           ->In a world of fences and deeds and locked doors, [founderName] shouldered a pack, walked away from all of it, and founded our movement on the move.</li>
+          <li>story(uses=1,tag=meme_Nomads_Wanderer)    ->[founderName] shared [founder_possessive] fire with every traveler who reached it, and asked nothing but a story in return.</li>
+          <!-- ideological lesson -->
+          <li>lessonIntro(tag=meme_Nomads_Wanderer)         ->I learned this somewhere between one camp and the next, which is where most true things are learned:</li>
+          <li>lesson(tag=meme_Nomads_Wanderer)              ->a person who owns only what they can carry can never be robbed of much</li>
+          <li>lessonReinforcement(tag=meme_Nomads_Wanderer) ->Pack light, and keep walking.</li>
+          <!-- archist -->
+          <li>archistBasis(tag=meme_Nomads_Wanderer)    ->The archotechs never stay in one form for long. Like wanderers, they move on before the world can hold them.</li>
+          <li>archistFact(tag=meme_Nomads_Wanderer)     ->The archotechs first spread between the stars along the routes of ancient nomads.</li>
+          <li>archistProphecy(tag=meme_Nomads_Wanderer) ->[inTheEnd], the archotechs will open roads between every world. Those who learned to travel light will walk them; those bound to their walls will be left behind.</li>
+          <!-- animist -->
+          <li>animistFact(tag=meme_Nomads_Wanderer)     ->The spirits of the road walk beside those who keep moving, and abandon those who settle.</li>
+          <li>animistFact(tag=meme_Nomads_Wanderer)     ->Every campfire has a spirit that remembers everyone who ever slept beside it.</li>
+        </rulesStrings>
+      </rules>
+    </descriptionMaker>
+  </MemeDef>
+
+</Defs>

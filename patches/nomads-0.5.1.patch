@@ -1,0 +1,143 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 91907ce..915cd51 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,5 +1,13 @@
+ # Changelog
+ 
++## 0.5.1 — 2026-11-29
++
++- Fix: choosing Wanderer now adds Rough Living: Welcomed and Temperature: Tough. In vanilla
++  those precepts only allow Tree Connection or Pain is Virtue; an XML patch adds Wanderer
++  to their allowed memes (`requiredMemes`).
++- Repo: `patches/` renamed to `patch-history/`, so it can't clash with RimWorld's `Patches/`
++  folder on case-insensitive systems (Windows, macOS).
++
+ ## 0.5.0 — 2026-11-29
+ 
+ - New meme **Wanderer** (Ideology, medium impact): requires Rough Living: Welcomed and
+diff --git a/NOTES.md b/NOTES.md
+index dbe22b3..8a20b8a 100644
+--- a/NOTES.md
++++ b/NOTES.md
+@@ -99,6 +99,15 @@ stretches instead of building one base. Low-tech, no electricity required.
+   Name and story text (`generalRules`, `descriptionMaker`) use vanilla's keys and symbols
+   with our own wording. Roles: none yet.
+ 
++- **Precepts can be locked to memes** (2026-11-29, v0.5.1). A precept's `requiredMemes` list
++  means "only allowed if the ideoligion has one of these memes". `RoughLiving_Welcomed` and
++  `Temperature_Tough` list Tree Connection and Pain is Virtue, so Wanderer's `requireOne`
++  silently couldn't add them (0.5.0 bug). Fix: `Patches/Nomads_Ideology.xml` appends
++  `Nomads_Wanderer` to both lists (PatchOperationAdd inside PatchOperationFindMod "Ideology").
++  Lesson: any new meme that requires a vanilla precept must also unlock that precept.
++- **`patches/` → `patch-history/`.** RimWorld XML patches must be in `Patches/`; two folders
++  differing only in case break clones on Windows/macOS.
++
+ ## Test log
+ 
+ ### 2026-11-29:
+diff --git a/Patches/Nomads_Ideology.xml b/Patches/Nomads_Ideology.xml
+new file mode 100644
+index 0000000..0ed898c
+--- /dev/null
++++ b/Patches/Nomads_Ideology.xml
+@@ -0,0 +1,40 @@
++<?xml version="1.0" encoding="utf-8"?>
++<Patch>
++
++  <!--
++    Unlock Rough Living: Welcomed and Temperature: Tough for the Wanderer meme.
++
++    In vanilla, both precepts have a <requiredMemes> list (Tree Connection, Pain is Virtue):
++    a precept can only be in an ideoligion that has at least one of those memes. Our meme's
++    <requireOne> can't force in a precept that's locked that way, which is why choosing
++    Wanderer didn't add them. Adding Nomads_Wanderer to each list makes them allowed
++    (and the meme's requireOne then adds them automatically).
++
++    PatchOperationAdd appends to the existing list; nothing vanilla is removed or replaced.
++    PatchOperationFindMod runs this only when the Ideology DLC is active.
++    If an xpath ever stops matching (a game update renames something), RimWorld logs a red
++    "patch operation failed" error naming this file.
++  -->
++  <Operation Class="PatchOperationFindMod">
++    <mods>
++      <li>Ideology</li>
++    </mods>
++    <match Class="PatchOperationSequence">
++      <operations>
++        <li Class="PatchOperationAdd">
++          <xpath>Defs/PreceptDef[defName="RoughLiving_Welcomed"]/requiredMemes</xpath>
++          <value>
++            <li>Nomads_Wanderer</li>
++          </value>
++        </li>
++        <li Class="PatchOperationAdd">
++          <xpath>Defs/PreceptDef[defName="Temperature_Tough"]/requiredMemes</xpath>
++          <value>
++            <li>Nomads_Wanderer</li>
++          </value>
++        </li>
++      </operations>
++    </match>
++  </Operation>
++
++</Patch>
+diff --git a/README.md b/README.md
+index 8b6c38f..380c50a 100644
+--- a/README.md
++++ b/README.md
+@@ -34,6 +34,8 @@ The Rough Living precept's in-game description is extended to mention both.
+ Welcomed** and **Temperature: Tough**, the two precepts nomads want from Tree Connection,
+ without Tree Connection's "Trees: Desired", so wanderers can chop trees freely. Because it
+ requires Rough Living, every Wanderer ideoligion also gets the Rough Living additions above.
++(In vanilla those two precepts are only allowed with Tree Connection or Pain is Virtue; Nomads
++adds Wanderer to that list with an XML patch in `Patches/`.)
+ No special roles yet.
+ 
+ **Living off the land: Embraced (new precept).** Add it in the ideoligion editor. Followers get:
+@@ -51,10 +53,12 @@ nomads/
+   Defs/ThingDefs/...               backpack, cart and salted meat definitions (tune numbers here)
+   Defs/RecipeDefs/...              salted meat recipe
+   Defs/Ideology/...                Ideology-only meme, thought, issue and precept (+ their settings)
++  Patches/                         XML patches to vanilla Defs (adds to them, never replaces)
+   Textures/...                     placeholder 64x64 icons
+   Source/Nomads/                   C# source + project: Nomads.cs (carry capacity, startup),
+                                    RoughLiving.cs, LivingOffTheLand.cs
+   1.7/Assemblies/                  compiled Nomads.dll goes here (created by the build)
++  patch-history/                   .patch files from development (not part of the mod; not deployed)
+ ```
+ 
+ RimWorld loads the root folders plus the folder matching the game version (`1.7/`).
+diff --git a/Source/Nomads/Nomads.csproj b/Source/Nomads/Nomads.csproj
+index 50cd5f3..0d01d6c 100644
+--- a/Source/Nomads/Nomads.csproj
++++ b/Source/Nomads/Nomads.csproj
+@@ -74,7 +74,7 @@
+            Text="ModDeployDir must be the mod's own folder ending in 'Nomads' (got '$(ModDeployDir)')." />
+     <ItemGroup>
+       <ModFiles Include="$(ModRoot)**/*"
+-                Exclude="$(ModRoot).git/**;$(ModRoot)Source/**;$(ModRoot).gitignore;$(ModRoot)patches/**" />
++                Exclude="$(ModRoot).git/**;$(ModRoot)Source/**;$(ModRoot).gitignore;$(ModRoot)patch-history/**" />
+     </ItemGroup>
+     <RemoveDir Directories="$(ModDeployDir)" />
+     <Copy SourceFiles="@(ModFiles)"
+diff --git a/patches/nomads-0.4.0.patch b/patch-history/nomads-0.4.0.patch
+similarity index 100%
+rename from patches/nomads-0.4.0.patch
+rename to patch-history/nomads-0.4.0.patch
+diff --git a/patches/nomads-0.4.1.patch b/patch-history/nomads-0.4.1.patch
+similarity index 100%
+rename from patches/nomads-0.4.1.patch
+rename to patch-history/nomads-0.4.1.patch
+diff --git a/patches/nomads-rename-0.3.0.patch b/patch-history/nomads-rename-0.3.0.patch
+similarity index 100%
+rename from patches/nomads-rename-0.3.0.patch
+rename to patch-history/nomads-rename-0.3.0.patch
+diff --git a/patches/nomads-rename-0.3.1.patch b/patch-history/nomads-rename-0.3.1.patch
+similarity index 100%
+rename from patches/nomads-rename-0.3.1.patch
+rename to patch-history/nomads-rename-0.3.1.patch
+diff --git a/patches/nomads-salted-meat.patch b/patch-history/nomads-salted-meat.patch
+similarity index 100%
+rename from patches/nomads-salted-meat.patch
+rename to patch-history/nomads-salted-meat.patch

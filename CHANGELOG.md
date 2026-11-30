@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 — 2026-11-29
+
+- New meme **Wanderer** (Ideology, medium impact): requires Rough Living: Welcomed and
+  Temperature: Tough, without Tree Connection's tree requirements. Original icon
+  (hooded traveler with pack and staff) and its own ideoligion name and story text.
+
 ## 0.4.1 — 2026-11-29
 
 - Rough Living followers now carry their food to a nearby lit campfire to eat (preferring a
