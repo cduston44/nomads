@@ -75,12 +75,14 @@ namespace Nomads
     }
 
     // ------------------------------------------------------------------
-    // 3. Applying the patch.
+    // 3. Startup.
     //
     // [StaticConstructorOnStartup] makes RimWorld run this static
     // constructor once, after all Defs are loaded. That's where we tell
-    // Harmony to find every [HarmonyPatch] class in this assembly and
-    // apply it. (Harmony 3 wants the assembly passed explicitly.)
+    // Harmony to find every [HarmonyPatch] class in this assembly (all
+    // .cs files) and apply it. (Harmony 3 wants the assembly passed
+    // explicitly.) Then the Ideology features look up their Defs; both
+    // do nothing if Ideology isn't active.
     // ------------------------------------------------------------------
     [StaticConstructorOnStartup]
     public static class NomadsStartup
@@ -90,6 +92,9 @@ namespace Nomads
             Harmony harmony = new Harmony("cduston.nomads");
             harmony.PatchAll(Assembly.GetExecutingAssembly());
             Log.Message("[Nomads] Carry capacity patch applied.");
+
+            RoughLiving.Initialize();        // RoughLiving.cs
+            LivingOffTheLand.Initialize();   // LivingOffTheLand.cs
         }
     }
 }

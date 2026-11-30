@@ -56,7 +56,31 @@ stretches instead of building one base. Low-tech, no electricity required.
 - **Eat-at-the-fire precept: shelved.** Ideology's Tree Connection meme brings in
   Rough Living, which covers most of it.
 
+- **Rough Living is found by behavior, not by name** (2026-11-28). Its defName isn't
+  documented anywhere we could check, so at startup the code takes the precept that vanilla
+  uses to cancel both `AteWithoutTable` and `SleptOnGround` (each ThoughtDef's
+  `nullifyingPrecepts` list), logs its name, adds it to `SleepDisturbed`'s list, and appends
+  a line to its description. Override with `<preceptDefNames>` in Nomads_Ideology.xml.
+- **"Ate by the fire" is a mood memory, not a behavior change.** Postfix on `Thing.Ingested`:
+  food (not drugs), Rough Living follower, lit fire within 5 tiles. Pawns don't seek out
+  the fire to eat; that would mean patching meal-spot selection (fragile). Fires are a defName
+  list in XML (`Campfire` for now; Camping Stuff's stove could be added).
+- **Living off the land works on whoever does the work.** Butchering: prefix on
+  `Pawn.ButcherProducts` multiplies the efficiency argument (meat and leather both scale
+  with it); flesh only, so mech smelting is unaffected. Foraging: postfix on
+  `Plant.YieldNow`, which doesn't know the harvester, so we find the pawn whose current job
+  targets the plant. Plant list (`Plant_Berry`, `Plant_HealrootWild`) is XML.
+- **Ideology content uses `MayRequire="Ludeon.RimWorld.Ideology"`** on each Def instead
+  of a LoadFolders.xml; the C# checks that the Defs exist before doing anything.
+- **Camp chair**: 23 wood (half a dining chair's 45) + 10 leather as stuff (chair is tinted
+  and named by the leather). Comfort 0.6 (between stool 0.5 and dining chair 0.7), 2.5 kg,
+  no research or skill, so it isn't a free dining-chair upgrade. Easy to retune.
+
 ## Test log
+
+### 2026-11-29:
+- Moved out during heat stroke, setting up another colony. There is a mod - Set Up Camp - that we should maybe think about.
+- Other colony kept alerting me to things happening there, which was annoying.
 
 ### 2026-11-27: salted meat (v0.2.0)
 - Research screen does not show salted meat with pemmican; no campfire bill either.
@@ -76,6 +100,13 @@ stretches instead of building one base. Low-tech, no electricity required.
 
 ## Next up
 
+- [ ] Test 0.4.0 (needs Ideology): log shows the detected Rough Living precept name and
+      "2 forageable plants"; no red errors (unverified names: `FurnitureWithQualityBase`,
+      `SleptOnGround`, `SleepDisturbed`, `Plant_Berry`, `Plant_HealrootWild`, IssueDef
+      `iconPath`); disturbed sleep gone for Rough Living; "ate by the fire" appears;
+      butchering yield up ~50% for a follower (compare with a non-follower or the info card);
+      berry harvest 10 → ~15; camp chair buildable and sittable.
+
 - [ ] Test salted meat: research Pemmican, add the bill at a campfire, check the
       debug log for red errors (especially the `EatVegetarian` / `Meal_Eat` /
       `Recipe_CookMeal` / `Meat_Megaspider` names, which weren't checked against 1.7's
@@ -91,19 +122,23 @@ stretches instead of building one base. Low-tech, no electricity required.
 - **Foraging plants.** New wild harvestable plants added to biomes. Pure XML.
 - **Campsite.** When a caravan stops for a night or a few days, pawns automatically
   set up camp and pack it up again on departure. Likely C#; needs design.
-- Also, they should LIKE eating around a fire, and DISLIKE eating around a table. And sleeping outside?
-- What about art? Can we turn the crafting spot into an art station, for producing "native art" that has the same positive properties as regular art but is meant to be carried?
+- Also, they should LIKE eating around a fire, and DISLIKE eating around a table. And sleeping outside? (0.4.0: "ate by the fire" bonus for Rough Living; no table penalty yet)
+- What about **art**? Can we turn the crafting spot into an art station, for producing "native art" that has the same positive properties as regular art but is meant to be carried?
 - **Recreation?** Nomads don't need recreation!
 - **Food** is a real problem - Pemmecian must be veggie and meat, but "meals" can be only one or the other. This is just a restatement of the first goal!
 - Carrying items - maybe one of the stockpiles can be the stuff that the tride carries around, which defaults when you create the caravan? It's annoying to pick the stuff that goes into the Caravan.
 - Map tracking - keep track of where you've been on the map?
 - Extra button "drop all" to make it easier when you arrive?
+- Single button to uninstall everything?
+- Single button on Caravan window to "take all but chunks" or something?
 - Some way to ignore alerts for your former camp? Or original colony?
 - "Caravan detected" messages are annoying...they just come get me?
 - Need the tree lovers to get the outside buff gone...but you gotta cut trees to survive!
-- portable chairs? Or regular chairs?
-- Disturbed sleep debuff - shouldn't need to sleep alone, you're a nomad!
+- portable chairs? Or regular chairs? (0.4.0: camp chair)
+- Disturbed sleep debuff - shouldn't need to sleep alone, you're a nomad! (0.4.0: gone for Rough Living)
 - Cold/heat tolerance?
+- Had to carry jobs from campfires, manager spot (can be saved!), crafting spot, etc.
+- Turn off alerts from other colony?
 
 ## Open questions
 

@@ -1,16 +1,36 @@
 # Nomads (RimWorld 1.7)
 
-Tools for nomadic colonies: carry more, eat on the road.
+Tools for nomadic colonies: carry more, eat on the road, and (with Ideology) live rough and happy.
 
 | Item | Made from | Made at | Effect |
 |---|---|---|---|
 | Backpack | 40 of any fabric or leather (cloth from cotton works) | Crafting spot, hand or electric tailor bench | Wearer's mass capacity ×1.5 |
 | Hand cart | 80 wood logs | Crafting spot | Puller's mass capacity ×5 |
 | Salted meat (×16) | 0.625 nutrition of raw meat | Campfire (needs Pemmican research) | Meat-only pemmican: same nutrition, taste and 70-day shelf life |
+| Camp chair | 23 wood logs + 10 leather (any) | Architect → Furniture (no research) | Comfort 0.6, weighs 2.5 kg: half a dining chair's wood and weight |
 
 No research needed for the backpack or cart. Both go in a new "pack" apparel slot, so a pawn
 uses one or the other. For scale: a human carries 35 kg, so a backpack gives 52.5 kg
 and a cart 175 kg. A horse carries 84 kg.
+
+## Ideology additions (requires the Ideology DLC)
+
+Without Ideology these are simply switched off; everything above still works.
+
+**Rough Living (vanilla precept), extended.** Vanilla Rough Living already removes the
+penalties for eating without a table, sleeping on the ground, and sleeping in heat or cold.
+Nomads adds two things for its followers:
+- **No "disturbed sleep" penalty.** Nomads share sleeping space.
+- **"Ate by the fire" (+3 mood, 1 day).** Eating any food (not drugs) within 5 tiles of a
+  lit campfire. Colonists don't walk to the fire to eat; they get the bonus when they eat near one.
+
+The Rough Living precept's in-game description is extended to mention both.
+
+**Living off the land: Embraced (new precept).** Add it in the ideoligion editor. Followers get:
+- **+50% meat and leather** from animals they butcher.
+- **+50% harvest** from berry bushes and wild healroot that they pick.
+
+Bonuses depend on who does the work: the butcher or harvester must follow the precept.
 
 ## Layout
 
@@ -20,8 +40,10 @@ nomads/
   Defs/ApparelLayerDefs/...        the new "pack" slot
   Defs/ThingDefs/...               backpack, cart and salted meat definitions (tune numbers here)
   Defs/RecipeDefs/...              salted meat recipe
-  Textures/Things/Item/Nomads/     placeholder 64x64 icons
-  Source/Nomads/                   C# source + project
+  Defs/Ideology/...                Ideology-only thought, issue and precept (+ their settings)
+  Textures/...                     placeholder 64x64 icons
+  Source/Nomads/                   C# source + project: Nomads.cs (carry capacity, startup),
+                                   RoughLiving.cs, LivingOffTheLand.cs
   1.7/Assemblies/                  compiled Nomads.dll goes here (created by the build)
 ```
 
@@ -34,6 +56,10 @@ as body size × 35 kg. No stat feeds into it, so XML alone can't change it. The 
 is a single Harmony postfix: after vanilla computes capacity, it multiplies the
 result by the `multiplier` of any worn item carrying the `CarryCapacityMultiplier`
 extension. The multipliers themselves live in the XML.
+
+The Ideology features also need C#: noticing where someone ate, and changing butchering
+and harvest yields depending on who does the work. Each is a small Harmony patch, described
+at the top of its file.
 
 ## Build and deploy (WSL)
 
@@ -82,6 +108,10 @@ extension. The multipliers themselves live in the XML.
 6. Stockpile filters should list both items under Apparel.
 7. After researching Pemmican: a campfire's bills include "make salted meat".
    Dev tools can spawn `Nomads_SaltedMeat` directly.
+8. Architect → Furniture has "camp chair". Colonists can sit on it at tables.
+9. With Ideology, the debug log should also show `[Nomads] Rough Living additions applied to
+   precept '...'` and `[Nomads] Living off the land precept loaded (2 forageable plants)`.
+   A Rough Living colonist eating near a lit campfire gets "ate by the fire".
 
 ## Compatibility
 
@@ -102,6 +132,9 @@ No recompile needed for any of these; redeploy with `dotnet msbuild -t:DeployToR
 - `Defs/ThingDefs/Nomads_Apparel.xml`: `<multiplier>` (capacity factor), `costStuffCount` /
   `costList` (materials), `WorkToMake`, and the commented-out `MoveSpeed` offset on the cart.
 - `Defs/RecipeDefs/Nomads_Recipes.xml`: salted meat's meat cost (`<count>`) and output.
+- `Defs/ThingDefs/Nomads_Furniture.xml`: camp chair cost, comfort, weight.
+- `Defs/Ideology/Nomads_Ideology.xml`: the fire bonus (mood, radius, which buildings count
+  as a fire) and Living off the land (yield factors, which plants count as foraging).
 
 ## Building for 1.6 instead
 

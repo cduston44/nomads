@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0 — 2026-11-28
+
+Ideology additions (need the Ideology DLC; switched off without it):
+- Rough Living followers no longer get "disturbed sleep".
+- Rough Living followers get "ate by the fire" (+3 mood, 1 day) when they eat within
+  5 tiles of a lit campfire.
+- New precept "Living off the land: Embraced": followers get +50% meat and leather when
+  butchering, and +50% from berry bushes and wild healroot when harvesting.
+
+New furniture:
+- Camp chair: 23 wood + 10 leather, no research, comfort 0.6, 2.5 kg.
+
 ## 0.3.1 — 2026-11-27
 
 **Breaking:** renamed from Nomad Gear to Nomads. New packageId `cduston.nomads`;

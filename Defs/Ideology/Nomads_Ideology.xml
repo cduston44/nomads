@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    Everything in this file needs the Ideology DLC. MayRequire="Ludeon.RimWorld.Ideology"
+    makes RimWorld skip a Def when Ideology isn't active, and the C# side checks for
+    these Defs before doing anything, so the mod still works without the DLC.
+  -->
+
+  <!-- ===================== ROUGH LIVING: ATE BY THE FIRE ===================== -->
+  <!--
+    Given to followers of the vanilla Rough Living precept when they finish eating
+    within fireRadius tiles of a lit fire (Source/Nomads/RoughLiving.cs).
+    Rough Living already cancels "ate without table", so this is pure upside.
+  -->
+  <ThoughtDef MayRequire="Ludeon.RimWorld.Ideology">
+    <defName>Nomads_AteByTheFire</defName>
+    <thoughtClass>Thought_Memory</thoughtClass>
+    <durationDays>1</durationDays>
+    <stackLimit>1</stackLimit>
+    <stages>
+      <li>
+        <label>ate by the fire</label>
+        <description>I shared a meal beside the fire, the way it should be.</description>
+        <baseMoodEffect>3</baseMoodEffect>
+      </li>
+    </stages>
+    <modExtensions>
+      <li Class="Nomads.RoughLivingSettings">
+        <fireRadius>5</fireRadius>
+        <!-- Buildings that count as a fire. Missing names are skipped, so other mods' fires can be listed. -->
+        <fireDefNames>
+          <li>Campfire</li>
+        </fireDefNames>
+        <!--
+          Rough Living's precept defName. Leave this commented out to auto-detect it: the
+          precept that vanilla uses to cancel every thought in detectFromThoughts. The detected
+          name is printed in the debug log at startup.
+        <preceptDefNames>
+          <li>PUT_DEFNAME_HERE</li>
+        </preceptDefNames>
+        -->
+        <detectFromThoughts>
+          <li>AteWithoutTable</li>
+          <li>SleptOnGround</li>
+        </detectFromThoughts>
+        <!-- Extra thoughts Rough Living should cancel. -->
+        <alsoCancelThoughts>
+          <li>SleepDisturbed</li>
+        </alsoCancelThoughts>
+      </li>
+    </modExtensions>
+  </ThoughtDef>
+
+  <!-- ===================== LIVING OFF THE LAND ===================== -->
+  <!--
+    A new issue with one precept. Add it in the ideoligion editor ("add precept").
+    Effects live in Source/Nomads/LivingOffTheLand.cs; numbers live below.
+  -->
+  <IssueDef MayRequire="Ludeon.RimWorld.Ideology">
+    <defName>Nomads_LivingOffTheLand</defName>
+    <label>living off the land</label>
+    <iconPath>UI/Issues/Nomads_LivingOffTheLand</iconPath>
+  </IssueDef>
+
+  <PreceptDef MayRequire="Ludeon.RimWorld.Ideology">
+    <defName>Nomads_LivingOffTheLand_Embraced</defName>
+    <issue>Nomads_LivingOffTheLand</issue>
+    <label>embraced</label>
+    <description>We take what the land gives and waste none of it. Our hunters butcher every last scrap, and our foragers know where the best berries and healing herbs grow.\n\nFollowers get 50% more meat and leather when they butcher animals, and 50% more from berry bushes and wild healroot when they harvest them.</description>
+    <impact>Medium</impact>
+    <displayOrderInIssue>10</displayOrderInIssue>
+    <modExtensions>
+      <li Class="Nomads.LivingOffTheLandSettings">
+        <butcherYieldFactor>1.5</butcherYieldFactor>
+        <forageYieldFactor>1.5</forageYieldFactor>
+        <!-- Wild plants that count as foraging. Missing names are skipped with a log warning. -->
+        <forageablePlantDefNames>
+          <li>Plant_Berry</li>
+          <li>Plant_HealrootWild</li>
+        </forageablePlantDefNames>
+      </li>
+    </modExtensions>
+  </PreceptDef>
+
+</Defs>

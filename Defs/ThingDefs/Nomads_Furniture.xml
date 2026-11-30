@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    CAMP CHAIR
+    A light, packable chair for nomads. Compared with the vanilla dining chair
+    (45 wood, 5 kg, comfort 0.7, needs Complex furniture research + Construction 4):
+      - 23 wood logs (half) + 10 leather (any leather; the chair takes its color and name)
+      - 2.5 kg (half), so it's cheap to carry in a caravan once uninstalled
+      - comfort 0.6: between a stool (0.5) and a dining chair (0.7)
+      - no research and no construction skill needed, so tribal starts can build it
+  -->
+  <ThingDef ParentName="FurnitureWithQualityBase">
+    <defName>Nomads_CampChair</defName>
+    <label>camp chair</label>
+    <description>A light folding chair: a simple wooden frame with a seat of stretched leather. Not as comfortable as a proper dining chair, but it weighs half as much and packs flat for the road.</description>
+    <graphicData>
+      <texPath>Things/Building/Nomads/CampChair</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(1,1)</drawSize>
+    </graphicData>
+    <altitudeLayer>Building</altitudeLayer>
+    <techLevel>Neolithic</techLevel>
+    <statBases>
+      <MaxHitPoints>60</MaxHitPoints>
+      <WorkToBuild>3000</WorkToBuild>
+      <Mass>2.5</Mass>
+      <Flammability>1.0</Flammability>
+      <Beauty>2</Beauty>
+      <Comfort>0.6</Comfort>
+    </statBases>
+    <costList>
+      <WoodLog>23</WoodLog>
+    </costList>
+    <stuffCategories Inherit="False">
+      <li>Leathery</li>
+    </stuffCategories>
+    <costStuffCount>10</costStuffCount>
+    <socialPropernessMatters>true</socialPropernessMatters>
+    <pathCost>30</pathCost>
+    <fillPercent>0.2</fillPercent>
+    <passability>PassThroughOnly</passability>
+    <rotatable>true</rotatable>
+    <defaultPlacingRot>South</defaultPlacingRot>
+    <designationCategory>Furniture</designationCategory>
+    <minifiedDef>MinifiedThing</minifiedDef>
+    <thingCategories Inherit="False">
+      <li>BuildingsFurniture</li>
+    </thingCategories>
+    <building>
+      <isSittable>true</isSittable>
+    </building>
+  </ThingDef>
+
+</Defs>
