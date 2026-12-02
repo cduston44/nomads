@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.2 — 2026-12-01
+
+- Fix: Living off the land's butchering bonus didn't work (vanilla yields in testing). It now
+  multiplies the butcher's butchery efficiency stat directly, and shows in that stat's tooltip.
+
 ## 0.5.1 — 2026-11-29
 
 - Fix: choosing Wanderer now adds Rough Living: Welcomed and Temperature: Tough. In vanilla

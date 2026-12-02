@@ -39,7 +39,9 @@ adds Wanderer to that list with an XML patch in `Patches/`.)
 No special roles yet.
 
 **Living off the land: Embraced (new precept).** Add it in the ideoligion editor. Followers get:
-- **+50% meat and leather** from animals they butcher.
+- **+50% meat and leather** from animals they butcher. This raises the butcher's "butchery
+  efficiency" stat, so you can check it on their info card: the stat's tooltip shows a
+  "Living off the land: x1.5" line.
 - **+50% harvest** from berry bushes and wild healroot that they pick.
 
 Bonuses depend on who does the work: the butcher or harvester must follow the precept.

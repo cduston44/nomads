@@ -1,0 +1,194 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 915cd51..c6c0501 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,5 +1,10 @@
+ # Changelog
+ 
++## 0.5.2 — 2026-12-01
++
++- Fix: Living off the land's butchering bonus didn't work (vanilla yields in testing). It now
++  multiplies the butcher's butchery efficiency stat directly, and shows in that stat's tooltip.
++
+ ## 0.5.1 — 2026-11-29
+ 
+ - Fix: choosing Wanderer now adds Rough Living: Welcomed and Temperature: Tough. In vanilla
+diff --git a/NOTES.md b/NOTES.md
+index 8a20b8a..ecce734 100644
+--- a/NOTES.md
++++ b/NOTES.md
+@@ -108,8 +108,25 @@ stretches instead of building one base. Low-tech, no electricity required.
+ - **`patches/` → `patch-history/`.** RimWorld XML patches must be in `Patches/`; two folders
+   differing only in case break clones on Windows/macOS.
+ 
++- **Butchering bonus is a StatPart, not a Harmony patch** (2026-12-01, v0.5.2). Decompiled
++  1.7: `Corpse.ButcherProducts` → `Pawn.ButcherProducts(butcher, efficiency)`, meat and leather
++  = `RoundRandom(amount * efficiency)`; efficiency = butcher's `ButcheryFleshEfficiency`. The
++  v0.4.0 Harmony prefix on that method was correct on paper but had no effect in-game. Likely
++  cause: it's a tiny `yield` stub, and 1.7's modern .NET JIT can inline tiny methods into
++  callers, bypassing Harmony. Now `StatPart_LivingOffTheLand` is added to the stat via
++  `Patches/Nomads_Stats.xml`: RimWorld applies it itself, and it shows in the tooltip.
++  **Lesson: prefer StatParts/XML over Harmony when a stat already controls the number, and be
++  suspicious of Harmony patches on tiny methods (especially `yield` stubs) on 1.7.**
++
+ ## Test log
+ 
++### 2026-12-01: Living off the land, butchering (v0.4.0 code)
++- Guinea pig: corpse info card 19 meat / 10 leather; butcher (follower) 90% efficiency.
++  Expected vanilla 17 / 9, with precept ~26 / ~14. Got 18 / 9: bonus not applied. Precept
++  confirmed loaded and on the butcher's ideoligion. Fixed in 0.5.2 (StatPart).
++- Hospitality load-time error on a guest (NullifyingHediff via CompGuest.PostExposeData);
++  not ours: no Nomads patches in the trace.
++
+ ### 2026-11-29:
+ - Moved out during heat stroke, setting up another colony. There is a mod - Set Up Camp - that we should maybe think about.
+ - Other colony kept alerting me to things happening there, which was annoying.
+@@ -132,6 +149,11 @@ stretches instead of building one base. Low-tech, no electricity required.
+ 
+ ## Next up
+ 
++- [ ] Test 0.5.2: butcher's info card → butchery efficiency tooltip shows "Living off the
++      land: x1.5"; repeat the guinea pig test (expect ~1.5x vanilla). Also test foraging:
++      follower harvests a mature berry bush → ~15 berries, not 10. If foraging also fails,
++      the YieldNow Harmony patch probably has the same inlining problem.
++
+ - [ ] Test 0.5.0: Wanderer appears in the meme list with its icon; picking it forces Rough
+       Living: Welcomed and Temperature: Tough; no red errors; generate a few random
+       ideoligion names/descriptions with Wanderer to see our text show up.
+diff --git a/Patches/Nomads_Stats.xml b/Patches/Nomads_Stats.xml
+new file mode 100644
+index 0000000..4f71d6b
+--- /dev/null
++++ b/Patches/Nomads_Stats.xml
+@@ -0,0 +1,32 @@
++<?xml version="1.0" encoding="utf-8"?>
++<Patch>
++
++  <!--
++    Living off the land, butchering: add our StatPart to the butchery efficiency stat.
++    The StatPart (Source/Nomads/LivingOffTheLand.cs) multiplies the stat for followers of
++    "Living off the land: Embraced"; vanilla multiplies meat and leather by this stat.
++    It does nothing for everyone else, and nothing at all without Ideology, so this patch
++    doesn't need to be Ideology-only.
++
++    The stat may or may not already have a <parts> list, so: if it does, append to it;
++    if not, create it. Either way nothing vanilla is removed.
++  -->
++  <Operation Class="PatchOperationConditional">
++    <xpath>Defs/StatDef[defName="ButcheryFleshEfficiency"]/parts</xpath>
++    <match Class="PatchOperationAdd">
++      <xpath>Defs/StatDef[defName="ButcheryFleshEfficiency"]/parts</xpath>
++      <value>
++        <li Class="Nomads.StatPart_LivingOffTheLand" />
++      </value>
++    </match>
++    <nomatch Class="PatchOperationAdd">
++      <xpath>Defs/StatDef[defName="ButcheryFleshEfficiency"]</xpath>
++      <value>
++        <parts>
++          <li Class="Nomads.StatPart_LivingOffTheLand" />
++        </parts>
++      </value>
++    </nomatch>
++  </Operation>
++
++</Patch>
+diff --git a/README.md b/README.md
+index 380c50a..da1e34b 100644
+--- a/README.md
++++ b/README.md
+@@ -39,7 +39,9 @@ adds Wanderer to that list with an XML patch in `Patches/`.)
+ No special roles yet.
+ 
+ **Living off the land: Embraced (new precept).** Add it in the ideoligion editor. Followers get:
+-- **+50% meat and leather** from animals they butcher.
++- **+50% meat and leather** from animals they butcher. This raises the butcher's "butchery
++  efficiency" stat, so you can check it on their info card: the stat's tooltip shows a
++  "Living off the land: x1.5" line.
+ - **+50% harvest** from berry bushes and wild healroot that they pick.
+ 
+ Bonuses depend on who does the work: the butcher or harvester must follow the precept.
+diff --git a/Source/Nomads/LivingOffTheLand.cs b/Source/Nomads/LivingOffTheLand.cs
+index f492711..6e8a29e 100644
+--- a/Source/Nomads/LivingOffTheLand.cs
++++ b/Source/Nomads/LivingOffTheLand.cs
+@@ -9,7 +9,7 @@ namespace Nomads
+     // LIVING OFF THE LAND (new Ideology precept)
+     //
+     // For followers of an ideoligion with "Living off the land: Embraced":
+-    //   - Butchering: more meat and leather (butcher efficiency x factor).
++    //   - Butchering: more meat and leather (butchery efficiency stat x factor, via a StatPart).
+     //   - Foraging: more yield from listed wild plants (berry bushes,
+     //     wild healroot), when the follower is the one harvesting.
+     // All numbers and the plant list are in Defs/Ideology/Nomads_Ideology.xml.
+@@ -59,30 +59,46 @@ namespace Nomads
+     }
+ 
+     // ------------------------------------------------------------------
+-    // Butchering. Pawn.ButcherProducts(Pawn butcher, float efficiency) makes
+-    // the meat and leather from a corpse's inner pawn; both amounts scale with
+-    // `efficiency` (normally the butcher's butchery efficiency stat).
+-    // A PREFIX runs before the original and can change its arguments: we
+-    // multiply efficiency when the butcher follows the precept.
+-    // Only for flesh creatures, so smelting mechanoids is unaffected.
++    // Butchering: a StatPart on the "butchery efficiency" stat.
++    //
++    // How vanilla butchers (decompiled 1.7): Corpse.ButcherProducts(butcher, efficiency)
++    // hands off to Pawn.ButcherProducts(butcher, efficiency), which makes
++    //     meat    = RoundRandom(MeatAmount    * efficiency)
++    //     leather = RoundRandom(LeatherAmount * efficiency)
++    // where efficiency is the butcher's ButcheryFleshEfficiency stat.
++    //
++    // v0.4.0 used a Harmony prefix on Pawn.ButcherProducts to raise `efficiency`.
++    // In-game it had no effect (guinea pig: 18 meat / 9 leather, vanilla numbers).
++    // Likely cause: that method is a tiny `yield` stub, and modern .NET (which 1.7
++    // runs on) can inline tiny methods into their callers, where a Harmony patch
++    // never runs.
++    //
++    // A StatPart avoids the question: RimWorld itself applies every StatPart listed
++    // on a StatDef whenever it calculates that stat. Patches/Nomads_Ideology.xml adds
++    // this one to ButcheryFleshEfficiency. It multiplies the value for followers of
++    // the precept, and ExplanationPart() shows a line in the stat's tooltip, so you
++    // can see it's active on the pawn's info card before butchering anything.
+     // ------------------------------------------------------------------
+-    [HarmonyPatch(typeof(Pawn), nameof(Pawn.ButcherProducts))]
+-    public static class Pawn_ButcherProducts_Patch
++    public class StatPart_LivingOffTheLand : StatPart
+     {
+-        public static void Prefix(Pawn __instance, Pawn __0, ref float __1)
++        public override void TransformValue(StatRequest req, ref float val)
+         {
+-            Pawn butcher = __0;
+-
+-            if (!LivingOffTheLand.Follows(butcher))
++            Pawn pawn = req.Thing as Pawn;
++            if (!LivingOffTheLand.Follows(pawn))
+             {
+                 return;
+             }
+-            if (__instance.RaceProps == null || !__instance.RaceProps.IsFlesh)
++            val *= LivingOffTheLand.settings.butcherYieldFactor;
++        }
++
++        public override string ExplanationPart(StatRequest req)
++        {
++            Pawn pawn = req.Thing as Pawn;
++            if (!LivingOffTheLand.Follows(pawn))
+             {
+-                return;
++                return null;
+             }
+-
+-            __1 *= LivingOffTheLand.settings.butcherYieldFactor;
++            return "Living off the land: x" + LivingOffTheLand.settings.butcherYieldFactor.ToString("0.##");
+         }
+     }
+ 
+diff --git a/patches/nomads-0.5.0.patch b/patch-history/nomads-0.5.0.patch
+similarity index 100%
+rename from patches/nomads-0.5.0.patch
+rename to patch-history/nomads-0.5.0.patch
+diff --git a/patches/nomads-0.5.1.patch b/patch-history/nomads-0.5.1.patch
+similarity index 100%
+rename from patches/nomads-0.5.1.patch
+rename to patch-history/nomads-0.5.1.patch

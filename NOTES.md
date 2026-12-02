@@ -108,7 +108,24 @@ stretches instead of building one base. Low-tech, no electricity required.
 - **`patches/` → `patch-history/`.** RimWorld XML patches must be in `Patches/`; two folders
   differing only in case break clones on Windows/macOS.
 
+- **Butchering bonus is a StatPart, not a Harmony patch** (2026-12-01, v0.5.2). Decompiled
+  1.7: `Corpse.ButcherProducts` → `Pawn.ButcherProducts(butcher, efficiency)`, meat and leather
+  = `RoundRandom(amount * efficiency)`; efficiency = butcher's `ButcheryFleshEfficiency`. The
+  v0.4.0 Harmony prefix on that method was correct on paper but had no effect in-game. Likely
+  cause: it's a tiny `yield` stub, and 1.7's modern .NET JIT can inline tiny methods into
+  callers, bypassing Harmony. Now `StatPart_LivingOffTheLand` is added to the stat via
+  `Patches/Nomads_Stats.xml`: RimWorld applies it itself, and it shows in the tooltip.
+  **Lesson: prefer StatParts/XML over Harmony when a stat already controls the number, and be
+  suspicious of Harmony patches on tiny methods (especially `yield` stubs) on 1.7.**
+
 ## Test log
+
+### 2026-12-01: Living off the land, butchering (v0.4.0 code)
+- Guinea pig: corpse info card 19 meat / 10 leather; butcher (follower) 90% efficiency.
+  Expected vanilla 17 / 9, with precept ~26 / ~14. Got 18 / 9: bonus not applied. Precept
+  confirmed loaded and on the butcher's ideoligion. Fixed in 0.5.2 (StatPart).
+- Hospitality load-time error on a guest (NullifyingHediff via CompGuest.PostExposeData);
+  not ours: no Nomads patches in the trace.
 
 ### 2026-11-29:
 - Moved out during heat stroke, setting up another colony. There is a mod - Set Up Camp - that we should maybe think about.
@@ -131,6 +148,11 @@ stretches instead of building one base. Low-tech, no electricity required.
   `-c Release -p:...` needs the space and dash.
 
 ## Next up
+
+- [ ] Test 0.5.2: butcher's info card → butchery efficiency tooltip shows "Living off the
+      land: x1.5"; repeat the guinea pig test (expect ~1.5x vanilla). Also test foraging:
+      follower harvests a mature berry bush → ~15 berries, not 10. If foraging also fails,
+      the YieldNow Harmony patch probably has the same inlining problem.
 
 - [ ] Test 0.5.0: Wanderer appears in the meme list with its icon; picking it forces Rough
       Living: Welcomed and Temperature: Tough; no red errors; generate a few random

@@ -9,7 +9,7 @@ namespace Nomads
     // LIVING OFF THE LAND (new Ideology precept)
     //
     // For followers of an ideoligion with "Living off the land: Embraced":
-    //   - Butchering: more meat and leather (butcher efficiency x factor).
+    //   - Butchering: more meat and leather (butchery efficiency stat x factor, via a StatPart).
     //   - Foraging: more yield from listed wild plants (berry bushes,
     //     wild healroot), when the follower is the one harvesting.
     // All numbers and the plant list are in Defs/Ideology/Nomads_Ideology.xml.
@@ -59,30 +59,46 @@ namespace Nomads
     }
 
     // ------------------------------------------------------------------
-    // Butchering. Pawn.ButcherProducts(Pawn butcher, float efficiency) makes
-    // the meat and leather from a corpse's inner pawn; both amounts scale with
-    // `efficiency` (normally the butcher's butchery efficiency stat).
-    // A PREFIX runs before the original and can change its arguments: we
-    // multiply efficiency when the butcher follows the precept.
-    // Only for flesh creatures, so smelting mechanoids is unaffected.
+    // Butchering: a StatPart on the "butchery efficiency" stat.
+    //
+    // How vanilla butchers (decompiled 1.7): Corpse.ButcherProducts(butcher, efficiency)
+    // hands off to Pawn.ButcherProducts(butcher, efficiency), which makes
+    //     meat    = RoundRandom(MeatAmount    * efficiency)
+    //     leather = RoundRandom(LeatherAmount * efficiency)
+    // where efficiency is the butcher's ButcheryFleshEfficiency stat.
+    //
+    // v0.4.0 used a Harmony prefix on Pawn.ButcherProducts to raise `efficiency`.
+    // In-game it had no effect (guinea pig: 18 meat / 9 leather, vanilla numbers).
+    // Likely cause: that method is a tiny `yield` stub, and modern .NET (which 1.7
+    // runs on) can inline tiny methods into their callers, where a Harmony patch
+    // never runs.
+    //
+    // A StatPart avoids the question: RimWorld itself applies every StatPart listed
+    // on a StatDef whenever it calculates that stat. Patches/Nomads_Ideology.xml adds
+    // this one to ButcheryFleshEfficiency. It multiplies the value for followers of
+    // the precept, and ExplanationPart() shows a line in the stat's tooltip, so you
+    // can see it's active on the pawn's info card before butchering anything.
     // ------------------------------------------------------------------
-    [HarmonyPatch(typeof(Pawn), nameof(Pawn.ButcherProducts))]
-    public static class Pawn_ButcherProducts_Patch
+    public class StatPart_LivingOffTheLand : StatPart
     {
-        public static void Prefix(Pawn __instance, Pawn __0, ref float __1)
+        public override void TransformValue(StatRequest req, ref float val)
         {
-            Pawn butcher = __0;
-
-            if (!LivingOffTheLand.Follows(butcher))
+            Pawn pawn = req.Thing as Pawn;
+            if (!LivingOffTheLand.Follows(pawn))
             {
                 return;
             }
-            if (__instance.RaceProps == null || !__instance.RaceProps.IsFlesh)
-            {
-                return;
-            }
+            val *= LivingOffTheLand.settings.butcherYieldFactor;
+        }
 
-            __1 *= LivingOffTheLand.settings.butcherYieldFactor;
+        public override string ExplanationPart(StatRequest req)
+        {
+            Pawn pawn = req.Thing as Pawn;
+            if (!LivingOffTheLand.Follows(pawn))
+            {
+                return null;
+            }
+            return "Living off the land: x" + LivingOffTheLand.settings.butcherYieldFactor.ToString("0.##");
         }
     }
 

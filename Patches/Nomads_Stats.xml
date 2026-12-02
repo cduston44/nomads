@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+
+  <!--
+    Living off the land, butchering: add our StatPart to the butchery efficiency stat.
+    The StatPart (Source/Nomads/LivingOffTheLand.cs) multiplies the stat for followers of
+    "Living off the land: Embraced"; vanilla multiplies meat and leather by this stat.
+    It does nothing for everyone else, and nothing at all without Ideology, so this patch
+    doesn't need to be Ideology-only.
+
+    The stat may or may not already have a <parts> list, so: if it does, append to it;
+    if not, create it. Either way nothing vanilla is removed.
+  -->
+  <Operation Class="PatchOperationConditional">
+    <xpath>Defs/StatDef[defName="ButcheryFleshEfficiency"]/parts</xpath>
+    <match Class="PatchOperationAdd">
+      <xpath>Defs/StatDef[defName="ButcheryFleshEfficiency"]/parts</xpath>
+      <value>
+        <li Class="Nomads.StatPart_LivingOffTheLand" />
+      </value>
+    </match>
+    <nomatch Class="PatchOperationAdd">
+      <xpath>Defs/StatDef[defName="ButcheryFleshEfficiency"]</xpath>
+      <value>
+        <parts>
+          <li Class="Nomads.StatPart_LivingOffTheLand" />
+        </parts>
+      </value>
+    </nomatch>
+  </Operation>
+
+</Patch>
