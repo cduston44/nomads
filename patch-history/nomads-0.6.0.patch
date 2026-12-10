@@ -1,0 +1,426 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index c6c0501..cc51284 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,5 +1,12 @@
+ # Changelog
+ 
++## 0.6.0 — 2026-12-03
++
++- New: **travel totem**, portable art. Wood, stone or leather (25), made at a crafting spot or
++  sculptor's table with the Artistic skill. Half a small sculpture's beauty (25 base, scaled by
++  quality), work and weight (1.5 kg). Uninstall to carry it; place it at camp to fight
++  "unsightly environment".
++
+ ## 0.5.2 — 2026-12-01
+ 
+ - Fix: Living off the land's butchering bonus didn't work (vanilla yields in testing). It now
+diff --git a/Defs/ThingDefs/Nomads_Art.xml b/Defs/ThingDefs/Nomads_Art.xml
+new file mode 100644
+index 0000000..5b9a2e5
+--- /dev/null
++++ b/Defs/ThingDefs/Nomads_Art.xml
+@@ -0,0 +1,53 @@
++<?xml version="1.0" encoding="utf-8"?>
++<Defs>
++
++  <!--
++    TRAVEL TOTEM
++    Portable art for nomads: carry it packed (uninstalled), set it down at camp, and its
++    beauty improves everyone's surroundings there. That's what fixes "unsightly
++    environment": the beauty need only counts things placed nearby, never inventory.
++
++    It inherits vanilla's SculptureBase (Core: Defs/ThingDefs_Buildings/Buildings_Art.xml),
++    so it gets everything vanilla art has: quality, a generated name and art description,
++    the Art tab, Artistic skill + Sculpt effects, uninstall/reinstall, trade tag "Art".
++
++    Numbers are half of the vanilla small sculpture (beauty 50, 50 material, 18000 work,
++    3 kg, 90 HP). Beauty still scales with quality like any art.
++
++    Differences from vanilla sculptures:
++      - Materials: wood, stone, or leather (no metals).
++      - Made at a crafting spot (no research needed), or at a sculptor's table.
++  -->
++  <ThingDef ParentName="SculptureBase">
++    <defName>Nomads_TravelTotem</defName>
++    <label>travel totem</label>
++    <description>A small figure carved, chipped or stitched by hand, light enough to carry from camp to camp. Set down by the fire, it makes even a rough campsite feel cared for.</description>
++    <graphicData>
++      <graphicClass>Graphic_Random</graphicClass>
++      <texPath>Things/Building/Nomads/TravelTotem</texPath>
++    </graphicData>
++    <fillPercent>0.2</fillPercent>
++    <rotatable>false</rotatable>
++    <techLevel>Neolithic</techLevel>
++    <statBases>
++      <MaxHitPoints>45</MaxHitPoints>
++      <Mass>1.5</Mass>
++      <Beauty>25</Beauty>
++      <WorkToMake>9000</WorkToMake>
++      <StyleDominance MayRequire="Ludeon.RimWorld.Ideology">5</StyleDominance>
++    </statBases>
++    <stuffCategories>
++      <li>Woody</li>
++      <li>Stony</li>
++      <li>Leathery</li>
++    </stuffCategories>
++    <costStuffCount>25</costStuffCount>
++    <recipeMaker>
++      <recipeUsers Inherit="False">
++        <li>CraftingSpot</li>
++        <li>TableSculpting</li>
++      </recipeUsers>
++    </recipeMaker>
++  </ThingDef>
++
++</Defs>
+diff --git a/NOTES.md b/NOTES.md
+index ecce734..b102520 100644
+--- a/NOTES.md
++++ b/NOTES.md
+@@ -118,6 +118,16 @@ stretches instead of building one base. Low-tech, no electricity required.
+   **Lesson: prefer StatParts/XML over Harmony when a stat already controls the number, and be
+   suspicious of Harmony patches on tiny methods (especially `yield` stubs) on 1.7.**
+ 
++- **Travel totem = vanilla SculptureBase with halved numbers** (2026-12-03, v0.6.0). Vanilla
++  art layers (Core `Buildings_Art.xml`): `ArtBuildingBase` (quality, meditation focus) →
++  `SculptureBase` (art name/description, Art tab, minifiable, Artistic recipe at
++  TableSculpting). We inherit SculptureBase and override recipeUsers (crafting spot +
++  sculptor's table), stuff (Woody/Stony/Leathery), and halve SculptureSmall's numbers:
++  beauty 50→25, cost 50→25, work 18000→9000, mass 3→1.5, HP 90→45, StyleDominance 10→5.
++  Placement, not carrying, is the point: the beauty need only counts nearby placed things.
++  Not added: vanilla's meditation bonus for nearby sculptures lists SculptureSmall/Large/
++  Grand by name; totems aren't on it (could be patched in later).
++
+ ## Test log
+ 
+ ### 2026-12-01: Living off the land, butchering (v0.4.0 code)
+@@ -149,6 +159,10 @@ stretches instead of building one base. Low-tech, no electricity required.
+ 
+ ## Next up
+ 
++- [ ] Test 0.6.0: make a travel totem at a crafting spot in wood, stone and leather; check
++      quality, Art tab, beauty value on the info card; uninstall + carry + reinstall; a colonist
++      near it has a better beauty need.
++
+ - [ ] Test 0.5.2: butcher's info card → butchery efficiency tooltip shows "Living off the
+       land: x1.5"; repeat the guinea pig test (expect ~1.5x vanilla). Also test foraging:
+       follower harvests a mature berry bush → ~15 berries, not 10. If foraging also fails,
+diff --git a/README.md b/README.md
+index da1e34b..bbefc06 100644
+--- a/README.md
++++ b/README.md
+@@ -8,11 +8,20 @@ Tools for nomadic colonies: carry more, eat on the road, and (with Ideology) liv
+ | Hand cart | 80 wood logs | Crafting spot | Puller's mass capacity ×5 |
+ | Salted meat (×16) | 0.625 nutrition of raw meat | Campfire (needs Pemmican research) | Meat-only pemmican: same nutrition, taste and 70-day shelf life |
+ | Camp chair | 23 wood logs + 10 leather (any) | Architect → Furniture (no research) | Comfort 0.6, weighs 2.5 kg: half a dining chair's wood and weight |
++| Travel totem | 25 wood, stone or leather | Crafting spot or sculptor's table (Artistic skill, no research) | Portable art: half a small sculpture's beauty and cost, 1.5 kg |
+ 
+ No research needed for the backpack or cart. Both go in a new "pack" apparel slot, so a pawn
+ uses one or the other. For scale: a human carries 35 kg, so a backpack gives 52.5 kg
+ and a cart 175 kg. A horse carries 84 kg.
+ 
++## Art on the move: the travel totem
++
++"Unsightly environment" comes from the beauty need, which only counts things *placed* near a
++colonist: art in a backpack does nothing. The travel totem is small art meant to be packed
++(uninstalled) on the road and set down at each camp, where its beauty helps everyone nearby.
++It's real art: quality levels, a generated name and description, and beauty that scales with
++quality. It's half as beautiful as a small sculpture, at half the cost.
++
+ ## Ideology additions (requires the Ideology DLC)
+ 
+ Without Ideology these are simply switched off; everything above still works.
+@@ -125,6 +134,8 @@ at the top of its file.
+ 7. After researching Pemmican: a campfire's bills include "make salted meat".
+    Dev tools can spawn `Nomads_SaltedMeat` directly.
+ 8. Architect → Furniture has "camp chair". Colonists can sit on it at tables.
++   A crafting spot offers "make travel totem" (Artistic); the result has a quality and an
++   Art tab, can be uninstalled and carried, and adds beauty where placed.
+ 9. With Ideology, the debug log should also show `[Nomads] Rough Living additions applied to
+    precept '...'` and `[Nomads] Living off the land precept loaded (2 forageable plants)`.
+    With a lit campfire nearby, Rough Living colonists carry their meals to it (camp chairs
+diff --git a/Textures/Things/Building/Nomads/TravelTotem/TravelTotemA.png b/Textures/Things/Building/Nomads/TravelTotem/TravelTotemA.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..3fd4bab783f9e56a9de7a8b70a21578c6b3d4acd
+GIT binary patch
+literal 3778
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/Textures/Things/Building/Nomads/TravelTotem/TravelTotemB.png b/Textures/Things/Building/Nomads/TravelTotem/TravelTotemB.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..6a805527174e0fc5026666aff8789ec695925d6a
+GIT binary patch
+literal 4528
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/Textures/Things/Building/Nomads/TravelTotem/TravelTotemC.png b/Textures/Things/Building/Nomads/TravelTotem/TravelTotemC.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..38f4054c925465334e2f6bd35437c89948dc6afe
+GIT binary patch
+literal 4841
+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
+U@h4y-0000m&@t9-&~!%qAE@y+K>z>%
+
+literal 0
+HcmV?d00001
+
+diff --git a/patches/nomads-0.5.2.patch b/patch-history/nomads-0.5.2.patch
+similarity index 100%
+rename from patches/nomads-0.5.2.patch
+rename to patch-history/nomads-0.5.2.patch

@@ -118,6 +118,16 @@ stretches instead of building one base. Low-tech, no electricity required.
   **Lesson: prefer StatParts/XML over Harmony when a stat already controls the number, and be
   suspicious of Harmony patches on tiny methods (especially `yield` stubs) on 1.7.**
 
+- **Travel totem = vanilla SculptureBase with halved numbers** (2026-12-03, v0.6.0). Vanilla
+  art layers (Core `Buildings_Art.xml`): `ArtBuildingBase` (quality, meditation focus) →
+  `SculptureBase` (art name/description, Art tab, minifiable, Artistic recipe at
+  TableSculpting). We inherit SculptureBase and override recipeUsers (crafting spot +
+  sculptor's table), stuff (Woody/Stony/Leathery), and halve SculptureSmall's numbers:
+  beauty 50→25, cost 50→25, work 18000→9000, mass 3→1.5, HP 90→45, StyleDominance 10→5.
+  Placement, not carrying, is the point: the beauty need only counts nearby placed things.
+  Not added: vanilla's meditation bonus for nearby sculptures lists SculptureSmall/Large/
+  Grand by name; totems aren't on it (could be patched in later).
+
 ## Test log
 
 ### 2026-12-01: Living off the land, butchering (v0.4.0 code)
@@ -148,6 +158,10 @@ stretches instead of building one base. Low-tech, no electricity required.
   `-c Release -p:...` needs the space and dash.
 
 ## Next up
+
+- [ ] Test 0.6.0: make a travel totem at a crafting spot in wood, stone and leather; check
+      quality, Art tab, beauty value on the info card; uninstall + carry + reinstall; a colonist
+      near it has a better beauty need.
 
 - [ ] Test 0.5.2: butcher's info card → butchery efficiency tooltip shows "Living off the
       land: x1.5"; repeat the guinea pig test (expect ~1.5x vanilla). Also test foraging:

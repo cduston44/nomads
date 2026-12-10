@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    TRAVEL TOTEM
+    Portable art for nomads: carry it packed (uninstalled), set it down at camp, and its
+    beauty improves everyone's surroundings there. That's what fixes "unsightly
+    environment": the beauty need only counts things placed nearby, never inventory.
+
+    It inherits vanilla's SculptureBase (Core: Defs/ThingDefs_Buildings/Buildings_Art.xml),
+    so it gets everything vanilla art has: quality, a generated name and art description,
+    the Art tab, Artistic skill + Sculpt effects, uninstall/reinstall, trade tag "Art".
+
+    Numbers are half of the vanilla small sculpture (beauty 50, 50 material, 18000 work,
+    3 kg, 90 HP). Beauty still scales with quality like any art.
+
+    Differences from vanilla sculptures:
+      - Materials: wood, stone, or leather (no metals).
+      - Made at a crafting spot (no research needed), or at a sculptor's table.
+  -->
+  <ThingDef ParentName="SculptureBase">
+    <defName>Nomads_TravelTotem</defName>
+    <label>travel totem</label>
+    <description>A small figure carved, chipped or stitched by hand, light enough to carry from camp to camp. Set down by the fire, it makes even a rough campsite feel cared for.</description>
+    <graphicData>
+      <graphicClass>Graphic_Random</graphicClass>
+      <texPath>Things/Building/Nomads/TravelTotem</texPath>
+    </graphicData>
+    <fillPercent>0.2</fillPercent>
+    <rotatable>false</rotatable>
+    <techLevel>Neolithic</techLevel>
+    <statBases>
+      <MaxHitPoints>45</MaxHitPoints>
+      <Mass>1.5</Mass>
+      <Beauty>25</Beauty>
+      <WorkToMake>9000</WorkToMake>
+      <StyleDominance MayRequire="Ludeon.RimWorld.Ideology">5</StyleDominance>
+    </statBases>
+    <stuffCategories>
+      <li>Woody</li>
+      <li>Stony</li>
+      <li>Leathery</li>
+    </stuffCategories>
+    <costStuffCount>25</costStuffCount>
+    <recipeMaker>
+      <recipeUsers Inherit="False">
+        <li>CraftingSpot</li>
+        <li>TableSculpting</li>
+      </recipeUsers>
+    </recipeMaker>
+  </ThingDef>
+
+</Defs>

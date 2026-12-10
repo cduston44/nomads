@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 — 2026-12-03
+
+- New: **travel totem**, portable art. Wood, stone or leather (25), made at a crafting spot or
+  sculptor's table with the Artistic skill. Half a small sculpture's beauty (25 base, scaled by
+  quality), work and weight (1.5 kg). Uninstall to carry it; place it at camp to fight
+  "unsightly environment".
+
 ## 0.5.2 — 2026-12-01
 
 - Fix: Living off the land's butchering bonus didn't work (vanilla yields in testing). It now

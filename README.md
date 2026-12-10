@@ -8,10 +8,19 @@ Tools for nomadic colonies: carry more, eat on the road, and (with Ideology) liv
 | Hand cart | 80 wood logs | Crafting spot | Puller's mass capacity ×5 |
 | Salted meat (×16) | 0.625 nutrition of raw meat | Campfire (needs Pemmican research) | Meat-only pemmican: same nutrition, taste and 70-day shelf life |
 | Camp chair | 23 wood logs + 10 leather (any) | Architect → Furniture (no research) | Comfort 0.6, weighs 2.5 kg: half a dining chair's wood and weight |
+| Travel totem | 25 wood, stone or leather | Crafting spot or sculptor's table (Artistic skill, no research) | Portable art: half a small sculpture's beauty and cost, 1.5 kg |
 
 No research needed for the backpack or cart. Both go in a new "pack" apparel slot, so a pawn
 uses one or the other. For scale: a human carries 35 kg, so a backpack gives 52.5 kg
 and a cart 175 kg. A horse carries 84 kg.
+
+## Art on the move: the travel totem
+
+"Unsightly environment" comes from the beauty need, which only counts things *placed* near a
+colonist: art in a backpack does nothing. The travel totem is small art meant to be packed
+(uninstalled) on the road and set down at each camp, where its beauty helps everyone nearby.
+It's real art: quality levels, a generated name and description, and beauty that scales with
+quality. It's half as beautiful as a small sculpture, at half the cost.
 
 ## Ideology additions (requires the Ideology DLC)
 
@@ -125,6 +134,8 @@ at the top of its file.
 7. After researching Pemmican: a campfire's bills include "make salted meat".
    Dev tools can spawn `Nomads_SaltedMeat` directly.
 8. Architect → Furniture has "camp chair". Colonists can sit on it at tables.
+   A crafting spot offers "make travel totem" (Artistic); the result has a quality and an
+   Art tab, can be uninstalled and carried, and adds beauty where placed.
 9. With Ideology, the debug log should also show `[Nomads] Rough Living additions applied to
    precept '...'` and `[Nomads] Living off the land precept loaded (2 forageable plants)`.
    With a lit campfire nearby, Rough Living colonists carry their meals to it (camp chairs
