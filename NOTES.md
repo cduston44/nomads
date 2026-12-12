@@ -215,6 +215,7 @@ stretches instead of building one base. Low-tech, no electricity required.
 - Cold/heat tolerance?
 - Had to carry jobs from campfires, manager spot (can be saved!), crafting spot, etc.
 - Turn off alerts from other colony?
+- Ignore work speed penalties for outside?
 
 ## Open questions
 
