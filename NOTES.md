@@ -217,6 +217,7 @@ stretches instead of building one base. Low-tech, no electricity required.
 - Turn off alerts from other colony?
 - Ignore work speed penalties for outside?
 - should be able to research at crafting spot. Or have a "research spot" that can only get to the first level of research?
+- tents should be MIXED leather, it's hard to get them in single flavors at the beginning.
 
 ## Open questions
 
