@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 — 2026-12-12
+
+- Wanderer meme: new games start with **Pemmican** researched (instead of Tree Connection's
+  Tree sowing).
+- Wanderer meme: workbenches no longer get the **outdoors** work speed penalty (vanilla x0.8).
+  Temperature and other bench penalties are unchanged.
+
 ## 0.6.1 — 2026-12-11
 
 - Vanilla's "make patchleather" (any mix of leathers → patchleather, 50:50) can now be done

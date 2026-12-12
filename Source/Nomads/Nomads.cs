@@ -95,6 +95,7 @@ namespace Nomads
 
             RoughLiving.Initialize();        // RoughLiving.cs
             LivingOffTheLand.Initialize();   // LivingOffTheLand.cs
+            Wanderer.Initialize();           // Wanderer.cs
         }
     }
 }

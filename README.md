@@ -53,6 +53,14 @@ without Tree Connection's "Trees: Desired", so wanderers can chop trees freely. 
 requires Rough Living, every Wanderer ideoligion also gets the Rough Living additions above.
 (In vanilla those two precepts are only allowed with Tree Connection or Pain is Virtue; Nomads
 adds Wanderer to that list with an XML patch in `Patches/`.)
+Wanderer colonies also:
+- **start with Pemmican researched** (new games), which also unlocks salted meat. This replaces
+  Tree Connection's free Tree sowing.
+- **don't get the "outdoors" work speed penalty** (vanilla x0.8) on workbenches. Other workbench
+  penalties, like bad temperature, still apply. The bench's work speed tooltip shows
+  "Outdoors: x80%" and "Wanderer: x125%", which cancel out. (The placement warning may still
+  mention "outdoors"; the tooltip shows the real number.)
+
 No special roles yet.
 
 **Living off the land: Embraced (new precept).** Add it in the ideoligion editor. Followers get:
@@ -77,7 +85,7 @@ nomads/
                                    the crafting spot
   Textures/...                     placeholder 64x64 icons
   Source/Nomads/                   C# source + project: Nomads.cs (carry capacity, startup),
-                                   RoughLiving.cs, LivingOffTheLand.cs
+                                   RoughLiving.cs, LivingOffTheLand.cs, Wanderer.cs
   1.7/Assemblies/                  compiled Nomads.dll goes here (created by the build)
   patch-history/                   .patch files from development (not part of the mod; not deployed)
 ```

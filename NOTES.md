@@ -136,6 +136,18 @@ stretches instead of building one base. Low-tech, no electricity required.
   recipeUsers. Camping Stuff tents take "Leathers", so patchleather works for them. If tents
   from it prove too flimsy, patch Leather_Patch's stats rather than adding our own material.
 
+- **Outdoors workbench penalty, cancelled for Wanderers** (2026-12-12, v0.7.0). Vanilla 1.7
+  `WorkTableWorkSpeedFactor` parts: Unpowered, RoomRole, Temperature, Outdoors.
+  `StatPart_WorkTableOutdoors`: x0.8 (`WorkRateFactor` const) when the bench's room is
+  `PsychologicallyOutdoors` (decompiled). Our `StatPart_WandererWorksOutdoors` (Wanderer.cs,
+  added to the stat's parts in Nomads_Stats.xml) divides by that same constant when vanilla's
+  own `Applies()` says so AND the bench's faction's primary ideoligion has the Wanderer meme.
+  It's a bench stat, so it goes by the bench owner, not the worker. Same StatPart-over-Harmony
+  approach as butchering. The placement warning still says "outdoors" (it calls vanilla's
+  check directly); cosmetic.
+- **Wanderer `startingResearchProjects`: Pemmican.** Same field Tree Connection uses for
+  TreeSowing; only applies to new games.
+
 ## Test log
 
 ### 2026-12-01: Living off the land, butchering (v0.4.0 code)
@@ -166,6 +178,10 @@ stretches instead of building one base. Low-tech, no electricity required.
   `-c Release -p:...` needs the space and dash.
 
 ## Next up
+
+- [ ] Test 0.7.0: an outdoor workbench in a Wanderer colony shows Outdoors x80% and Wanderer
+      x125% in its work speed tooltip (temperature penalty still there when relevant); a new
+      Wanderer game starts with Pemmican researched and salted meat available.
 
 - [ ] Test 0.6.1: crafting spot offers "make patchleather"; the bill's ingredient settings
       let you tick which leathers; mixed leathers go in; a tent cover can be made from it.

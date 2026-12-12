@@ -29,4 +29,17 @@
     </nomatch>
   </Operation>
 
+  <!--
+    Wanderer meme: cancel vanilla's x0.8 "outdoors" workbench penalty for benches owned by a
+    faction whose primary ideoligion has the Wanderer meme (Source/Nomads/Wanderer.cs).
+    WorkTableWorkSpeedFactor already has a <parts> list in vanilla 1.7 (unpowered, room role,
+    temperature, outdoors), so we append to it. Without Ideology the StatPart does nothing.
+  -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/StatDef[defName="WorkTableWorkSpeedFactor"]/parts</xpath>
+    <value>
+      <li Class="Nomads.StatPart_WandererWorksOutdoors" />
+    </value>
+  </Operation>
+
 </Patch>

@@ -12,6 +12,8 @@
     Requiring Rough Living also switches on Nomads' Rough Living additions (no disturbed sleep,
     eating at the fire) for every Wanderer ideoligion.
     No roles for now.
+    Wanderer colonies also skip the workbench "outdoors" work-speed penalty
+    (Source/Nomads/Wanderer.cs + Patches/Nomads_Stats.xml).
 
     generalRules feed the generated names and terms of an ideoligion with this meme;
     descriptionMaker lines are used when the game writes its founding story. The keys and
@@ -33,6 +35,11 @@
         <li>Temperature_Tough</li>
       </li>
     </requireOne>
+    <!-- Like Tree Connection's TreeSowing: granted at the start of a new game.
+         Pemmican also unlocks salted meat. -->
+    <startingResearchProjects>
+      <li>Pemmican</li>
+    </startingResearchProjects>
     <generalRules>
       <rulesStrings>
         <li>memeCreed->road</li>

@@ -1,0 +1,221 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index f16804b..5ec5dc4 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,5 +1,12 @@
+ # Changelog
+ 
++## 0.7.0 — 2026-12-12
++
++- Wanderer meme: new games start with **Pemmican** researched (instead of Tree Connection's
++  Tree sowing).
++- Wanderer meme: workbenches no longer get the **outdoors** work speed penalty (vanilla x0.8).
++  Temperature and other bench penalties are unchanged.
++
+ ## 0.6.1 — 2026-12-11
+ 
+ - Vanilla's "make patchleather" (any mix of leathers → patchleather, 50:50) can now be done
+diff --git a/Defs/Ideology/Nomads_Memes.xml b/Defs/Ideology/Nomads_Memes.xml
+index e3ef450..c899ad5 100644
+--- a/Defs/Ideology/Nomads_Memes.xml
++++ b/Defs/Ideology/Nomads_Memes.xml
+@@ -12,6 +12,8 @@
+     Requiring Rough Living also switches on Nomads' Rough Living additions (no disturbed sleep,
+     eating at the fire) for every Wanderer ideoligion.
+     No roles for now.
++    Wanderer colonies also skip the workbench "outdoors" work-speed penalty
++    (Source/Nomads/Wanderer.cs + Patches/Nomads_Stats.xml).
+ 
+     generalRules feed the generated names and terms of an ideoligion with this meme;
+     descriptionMaker lines are used when the game writes its founding story. The keys and
+@@ -33,6 +35,11 @@
+         <li>Temperature_Tough</li>
+       </li>
+     </requireOne>
++    <!-- Like Tree Connection's TreeSowing: granted at the start of a new game.
++         Pemmican also unlocks salted meat. -->
++    <startingResearchProjects>
++      <li>Pemmican</li>
++    </startingResearchProjects>
+     <generalRules>
+       <rulesStrings>
+         <li>memeCreed->road</li>
+diff --git a/NOTES.md b/NOTES.md
+index c29e10f..a08d789 100644
+--- a/NOTES.md
++++ b/NOTES.md
+@@ -136,6 +136,18 @@ stretches instead of building one base. Low-tech, no electricity required.
+   recipeUsers. Camping Stuff tents take "Leathers", so patchleather works for them. If tents
+   from it prove too flimsy, patch Leather_Patch's stats rather than adding our own material.
+ 
++- **Outdoors workbench penalty, cancelled for Wanderers** (2026-12-12, v0.7.0). Vanilla 1.7
++  `WorkTableWorkSpeedFactor` parts: Unpowered, RoomRole, Temperature, Outdoors.
++  `StatPart_WorkTableOutdoors`: x0.8 (`WorkRateFactor` const) when the bench's room is
++  `PsychologicallyOutdoors` (decompiled). Our `StatPart_WandererWorksOutdoors` (Wanderer.cs,
++  added to the stat's parts in Nomads_Stats.xml) divides by that same constant when vanilla's
++  own `Applies()` says so AND the bench's faction's primary ideoligion has the Wanderer meme.
++  It's a bench stat, so it goes by the bench owner, not the worker. Same StatPart-over-Harmony
++  approach as butchering. The placement warning still says "outdoors" (it calls vanilla's
++  check directly); cosmetic.
++- **Wanderer `startingResearchProjects`: Pemmican.** Same field Tree Connection uses for
++  TreeSowing; only applies to new games.
++
+ ## Test log
+ 
+ ### 2026-12-01: Living off the land, butchering (v0.4.0 code)
+@@ -167,6 +179,10 @@ stretches instead of building one base. Low-tech, no electricity required.
+ 
+ ## Next up
+ 
++- [ ] Test 0.7.0: an outdoor workbench in a Wanderer colony shows Outdoors x80% and Wanderer
++      x125% in its work speed tooltip (temperature penalty still there when relevant); a new
++      Wanderer game starts with Pemmican researched and salted meat available.
++
+ - [ ] Test 0.6.1: crafting spot offers "make patchleather"; the bill's ingredient settings
+       let you tick which leathers; mixed leathers go in; a tent cover can be made from it.
+ 
+diff --git a/Patches/Nomads_Stats.xml b/Patches/Nomads_Stats.xml
+index 4f71d6b..2da620c 100644
+--- a/Patches/Nomads_Stats.xml
++++ b/Patches/Nomads_Stats.xml
+@@ -29,4 +29,17 @@
+     </nomatch>
+   </Operation>
+ 
++  <!--
++    Wanderer meme: cancel vanilla's x0.8 "outdoors" workbench penalty for benches owned by a
++    faction whose primary ideoligion has the Wanderer meme (Source/Nomads/Wanderer.cs).
++    WorkTableWorkSpeedFactor already has a <parts> list in vanilla 1.7 (unpowered, room role,
++    temperature, outdoors), so we append to it. Without Ideology the StatPart does nothing.
++  -->
++  <Operation Class="PatchOperationAdd">
++    <xpath>Defs/StatDef[defName="WorkTableWorkSpeedFactor"]/parts</xpath>
++    <value>
++      <li Class="Nomads.StatPart_WandererWorksOutdoors" />
++    </value>
++  </Operation>
++
+ </Patch>
+diff --git a/README.md b/README.md
+index 10fae10..5daa527 100644
+--- a/README.md
++++ b/README.md
+@@ -53,6 +53,14 @@ without Tree Connection's "Trees: Desired", so wanderers can chop trees freely.
+ requires Rough Living, every Wanderer ideoligion also gets the Rough Living additions above.
+ (In vanilla those two precepts are only allowed with Tree Connection or Pain is Virtue; Nomads
+ adds Wanderer to that list with an XML patch in `Patches/`.)
++Wanderer colonies also:
++- **start with Pemmican researched** (new games), which also unlocks salted meat. This replaces
++  Tree Connection's free Tree sowing.
++- **don't get the "outdoors" work speed penalty** (vanilla x0.8) on workbenches. Other workbench
++  penalties, like bad temperature, still apply. The bench's work speed tooltip shows
++  "Outdoors: x80%" and "Wanderer: x125%", which cancel out. (The placement warning may still
++  mention "outdoors"; the tooltip shows the real number.)
++
+ No special roles yet.
+ 
+ **Living off the land: Embraced (new precept).** Add it in the ideoligion editor. Followers get:
+@@ -77,7 +85,7 @@ nomads/
+                                    the crafting spot
+   Textures/...                     placeholder 64x64 icons
+   Source/Nomads/                   C# source + project: Nomads.cs (carry capacity, startup),
+-                                   RoughLiving.cs, LivingOffTheLand.cs
++                                   RoughLiving.cs, LivingOffTheLand.cs, Wanderer.cs
+   1.7/Assemblies/                  compiled Nomads.dll goes here (created by the build)
+   patch-history/                   .patch files from development (not part of the mod; not deployed)
+ ```
+diff --git a/Source/Nomads/Nomads.cs b/Source/Nomads/Nomads.cs
+index 925a092..75d735a 100644
+--- a/Source/Nomads/Nomads.cs
++++ b/Source/Nomads/Nomads.cs
+@@ -95,6 +95,7 @@ namespace Nomads
+ 
+             RoughLiving.Initialize();        // RoughLiving.cs
+             LivingOffTheLand.Initialize();   // LivingOffTheLand.cs
++            Wanderer.Initialize();           // Wanderer.cs
+         }
+     }
+ }
+diff --git a/Source/Nomads/Wanderer.cs b/Source/Nomads/Wanderer.cs
+new file mode 100644
+index 0000000..ea32fde
+--- /dev/null
++++ b/Source/Nomads/Wanderer.cs
+@@ -0,0 +1,77 @@
++using RimWorld;
++using Verse;
++
++namespace Nomads
++{
++    // ==================================================================
++    // WANDERER MEME: no outdoors work penalty.
++    //
++    // Vanilla (decompiled 1.7, RimWorld.StatPart_WorkTableOutdoors): a workbench
++    // whose room is "psychologically outdoors" gets x0.8 on its
++    // WorkTableWorkSpeedFactor stat (that's the "Outdoors" part of the placement
++    // warning). The stat's other parts (unpowered, room role, temperature) are
++    // separate StatParts and are untouched here.
++    //
++    // Our StatPart sits on the same stat (added by Patches/Nomads_Stats.xml) and
++    // divides that factor back out for benches whose faction's primary ideoligion
++    // has the Wanderer meme. It uses vanilla's own Applies() check, so we always
++    // agree with vanilla about what counts as outdoors. The tooltip shows both
++    // lines: "Outdoors: x80%" then "Wanderer: x125%", netting to 100%.
++    //
++    // The penalty belongs to the bench, not the worker, so this goes by the
++    // bench's owner (its faction's ideoligion), not by who's working at it.
++    // ==================================================================
++    public static class Wanderer
++    {
++        public static MemeDef meme;
++
++        public static void Initialize()
++        {
++            meme = DefDatabase<MemeDef>.GetNamedSilentFail("Nomads_Wanderer");
++            if (meme != null)
++            {
++                Log.Message("[Nomads] Wanderer meme loaded.");
++            }
++        }
++
++        // True if the thing belongs to a faction whose primary ideoligion has the Wanderer meme.
++        public static bool OwnerIsWanderer(Thing thing)
++        {
++            if (meme == null || thing == null || thing.Faction == null || thing.Faction.ideos == null)
++            {
++                return false;
++            }
++            Ideo ideo = thing.Faction.ideos.PrimaryIdeo;
++            return ideo != null && ideo.HasMeme(meme);
++        }
++    }
++
++    public class StatPart_WandererWorksOutdoors : StatPart
++    {
++        public override void TransformValue(StatRequest req, ref float val)
++        {
++            if (Cancels(req))
++            {
++                val /= StatPart_WorkTableOutdoors.WorkRateFactor;
++            }
++        }
++
++        public override string ExplanationPart(StatRequest req)
++        {
++            if (Cancels(req))
++            {
++                float factor = 1f / StatPart_WorkTableOutdoors.WorkRateFactor;
++                return "Wanderer (no outdoors penalty): x" + factor.ToStringPercent();
++            }
++            return null;
++        }
++
++        // Only where vanilla's outdoors penalty actually applies, and only for Wanderer benches.
++        private static bool Cancels(StatRequest req)
++        {
++            return req.HasThing
++                && StatPart_WorkTableOutdoors.Applies(req.Thing)
++                && Wanderer.OwnerIsWanderer(req.Thing);
++        }
++    }
++}
