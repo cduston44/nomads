@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+
+  <!--
+    Patchleather at the crafting spot.
+
+    Vanilla already has patchleather (Leather_Patch: "a weak textile created by cutting up and
+    sewing together various types of leathers") and a recipe for it, Make_Patchleather:
+    50 mixed leather -> 50 patchleather, Crafting skill, mixing allowed, no human leather,
+    thrumbofur unticked by default. But its recipeUsers are only the hand and electric
+    tailoring benches, which nomads don't carry.
+
+    This adds the crafting spot to that list. Nothing else about the recipe changes, so the bill
+    behaves like any vanilla bill: repeat count / "until you have X", and per-bill choice of
+    which leathers to use.
+
+    Why it matters: patchleather is Leathery stuff, so anything made of "leathers" accepts it as a
+    single material, including Camping Stuff's tents and our backpack, camp chair and totem.
+  -->
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/RecipeDef[defName="Make_Patchleather"]/recipeUsers</xpath>
+    <value>
+      <li>CraftingSpot</li>
+    </value>
+  </Operation>
+
+</Patch>

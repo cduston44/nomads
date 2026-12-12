@@ -128,6 +128,14 @@ stretches instead of building one base. Low-tech, no electricity required.
   Not added: vanilla's meditation bonus for nearby sculptures lists SculptureSmall/Large/
   Grand by name; totems aren't on it (could be patched in later).
 
+- **Mixed leathers → use vanilla patchleather** (2026-12-11, v0.6.1). Stuff-made items take
+  one material, so bills can't mix leathers. Vanilla already solves this: `Leather_Patch`
+  (weaker than any leather: insulation 9 vs plain 16, sharp 0.45 vs 0.81, value 1.5) and
+  `Make_Patchleather` (50 mixed → 50, Crafting, mixing allowed, no human leather, thrumbo
+  unticked) at tailor benches only. `Patches/Nomads_Recipes.xml` adds CraftingSpot to its
+  recipeUsers. Camping Stuff tents take "Leathers", so patchleather works for them. If tents
+  from it prove too flimsy, patch Leather_Patch's stats rather than adding our own material.
+
 ## Test log
 
 ### 2026-12-01: Living off the land, butchering (v0.4.0 code)
@@ -158,6 +166,9 @@ stretches instead of building one base. Low-tech, no electricity required.
   `-c Release -p:...` needs the space and dash.
 
 ## Next up
+
+- [ ] Test 0.6.1: crafting spot offers "make patchleather"; the bill's ingredient settings
+      let you tick which leathers; mixed leathers go in; a tent cover can be made from it.
 
 - [ ] Test 0.6.0: make a travel totem at a crafting spot in wood, stone and leather; check
       quality, Art tab, beauty value on the info card; uninstall + carry + reinstall; a colonist

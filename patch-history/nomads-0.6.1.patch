@@ -1,0 +1,108 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index cc51284..f16804b 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,5 +1,11 @@
+ # Changelog
+ 
++## 0.6.1 — 2026-12-11
++
++- Vanilla's "make patchleather" (any mix of leathers → patchleather, 50:50) can now be done
++  at a crafting spot, not just a tailor bench. Patchleather counts as leather, so mismatched
++  hides can go into tents and other leather items.
++
+ ## 0.6.0 — 2026-12-03
+ 
+ - New: **travel totem**, portable art. Wood, stone or leather (25), made at a crafting spot or
+diff --git a/NOTES.md b/NOTES.md
+index 6ea2441..c29e10f 100644
+--- a/NOTES.md
++++ b/NOTES.md
+@@ -128,6 +128,14 @@ stretches instead of building one base. Low-tech, no electricity required.
+   Not added: vanilla's meditation bonus for nearby sculptures lists SculptureSmall/Large/
+   Grand by name; totems aren't on it (could be patched in later).
+ 
++- **Mixed leathers → use vanilla patchleather** (2026-12-11, v0.6.1). Stuff-made items take
++  one material, so bills can't mix leathers. Vanilla already solves this: `Leather_Patch`
++  (weaker than any leather: insulation 9 vs plain 16, sharp 0.45 vs 0.81, value 1.5) and
++  `Make_Patchleather` (50 mixed → 50, Crafting, mixing allowed, no human leather, thrumbo
++  unticked) at tailor benches only. `Patches/Nomads_Recipes.xml` adds CraftingSpot to its
++  recipeUsers. Camping Stuff tents take "Leathers", so patchleather works for them. If tents
++  from it prove too flimsy, patch Leather_Patch's stats rather than adding our own material.
++
+ ## Test log
+ 
+ ### 2026-12-01: Living off the land, butchering (v0.4.0 code)
+@@ -159,6 +167,9 @@ stretches instead of building one base. Low-tech, no electricity required.
+ 
+ ## Next up
+ 
++- [ ] Test 0.6.1: crafting spot offers "make patchleather"; the bill's ingredient settings
++      let you tick which leathers; mixed leathers go in; a tent cover can be made from it.
++
+ - [ ] Test 0.6.0: make a travel totem at a crafting spot in wood, stone and leather; check
+       quality, Art tab, beauty value on the info card; uninstall + carry + reinstall; a colonist
+       near it has a better beauty need.
+diff --git a/Patches/Nomads_Recipes.xml b/Patches/Nomads_Recipes.xml
+new file mode 100644
+index 0000000..3501ff7
+--- /dev/null
++++ b/Patches/Nomads_Recipes.xml
+@@ -0,0 +1,27 @@
++<?xml version="1.0" encoding="utf-8"?>
++<Patch>
++
++  <!--
++    Patchleather at the crafting spot.
++
++    Vanilla already has patchleather (Leather_Patch: "a weak textile created by cutting up and
++    sewing together various types of leathers") and a recipe for it, Make_Patchleather:
++    50 mixed leather -> 50 patchleather, Crafting skill, mixing allowed, no human leather,
++    thrumbofur unticked by default. But its recipeUsers are only the hand and electric
++    tailoring benches, which nomads don't carry.
++
++    This adds the crafting spot to that list. Nothing else about the recipe changes, so the bill
++    behaves like any vanilla bill: repeat count / "until you have X", and per-bill choice of
++    which leathers to use.
++
++    Why it matters: patchleather is Leathery stuff, so anything made of "leathers" accepts it as a
++    single material, including Camping Stuff's tents and our backpack, camp chair and totem.
++  -->
++  <Operation Class="PatchOperationAdd">
++    <xpath>Defs/RecipeDef[defName="Make_Patchleather"]/recipeUsers</xpath>
++    <value>
++      <li>CraftingSpot</li>
++    </value>
++  </Operation>
++
++</Patch>
+diff --git a/README.md b/README.md
+index bbefc06..10fae10 100644
+--- a/README.md
++++ b/README.md
+@@ -14,6 +14,14 @@ No research needed for the backpack or cart. Both go in a new "pack" apparel slo
+ uses one or the other. For scale: a human carries 35 kg, so a backpack gives 52.5 kg
+ and a cart 175 kg. A horse carries 84 kg.
+ 
++## Patchleather at the crafting spot
++
++Vanilla can sew any mix of leathers into **patchleather** (50 in, 50 out), but only at a
++tailor bench. Nomads adds the crafting spot to that recipe, nothing else. Patchleather counts as
++leather, so it works for anything that takes "leathers" (Camping Stuff's tents, backpacks,
++camp chairs, totems), letting a pile of small mismatched hides become one usable material. It's
++weaker than any real leather (vanilla design), so keep good furs for clothing.
++
+ ## Art on the move: the travel totem
+ 
+ "Unsightly environment" comes from the beauty need, which only counts things *placed* near a
+@@ -64,7 +72,9 @@ nomads/
+   Defs/ThingDefs/...               backpack, cart and salted meat definitions (tune numbers here)
+   Defs/RecipeDefs/...              salted meat recipe
+   Defs/Ideology/...                Ideology-only meme, thought, issue and precept (+ their settings)
+-  Patches/                         XML patches to vanilla Defs (adds to them, never replaces)
++  Patches/                         XML patches to vanilla Defs (adds to them, never replaces):
++                                   Wanderer precept unlocks, butchery StatPart, patchleather at
++                                   the crafting spot
+   Textures/...                     placeholder 64x64 icons
+   Source/Nomads/                   C# source + project: Nomads.cs (carry capacity, startup),
+                                    RoughLiving.cs, LivingOffTheLand.cs

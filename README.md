@@ -14,6 +14,14 @@ No research needed for the backpack or cart. Both go in a new "pack" apparel slo
 uses one or the other. For scale: a human carries 35 kg, so a backpack gives 52.5 kg
 and a cart 175 kg. A horse carries 84 kg.
 
+## Patchleather at the crafting spot
+
+Vanilla can sew any mix of leathers into **patchleather** (50 in, 50 out), but only at a
+tailor bench. Nomads adds the crafting spot to that recipe, nothing else. Patchleather counts as
+leather, so it works for anything that takes "leathers" (Camping Stuff's tents, backpacks,
+camp chairs, totems), letting a pile of small mismatched hides become one usable material. It's
+weaker than any real leather (vanilla design), so keep good furs for clothing.
+
 ## Art on the move: the travel totem
 
 "Unsightly environment" comes from the beauty need, which only counts things *placed* near a
@@ -64,7 +72,9 @@ nomads/
   Defs/ThingDefs/...               backpack, cart and salted meat definitions (tune numbers here)
   Defs/RecipeDefs/...              salted meat recipe
   Defs/Ideology/...                Ideology-only meme, thought, issue and precept (+ their settings)
-  Patches/                         XML patches to vanilla Defs (adds to them, never replaces)
+  Patches/                         XML patches to vanilla Defs (adds to them, never replaces):
+                                   Wanderer precept unlocks, butchery StatPart, patchleather at
+                                   the crafting spot
   Textures/...                     placeholder 64x64 icons
   Source/Nomads/                   C# source + project: Nomads.cs (carry capacity, startup),
                                    RoughLiving.cs, LivingOffTheLand.cs

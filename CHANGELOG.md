@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.1 — 2026-12-11
+
+- Vanilla's "make patchleather" (any mix of leathers → patchleather, 50:50) can now be done
+  at a crafting spot, not just a tailor bench. Patchleather counts as leather, so mismatched
+  hides can go into tents and other leather items.
+
 ## 0.6.0 — 2026-12-03
 
 - New: **travel totem**, portable art. Wood, stone or leather (25), made at a crafting spot or
