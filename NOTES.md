@@ -209,15 +209,13 @@ stretches instead of building one base. Low-tech, no electricity required.
 - Single button on Caravan window to "take all but chunks" or something?
 - Some way to ignore alerts for your former camp? Or original colony?
 - "Caravan detected" messages are annoying...they just come get me?
-- Need the tree lovers to get the outside buff gone...but you gotta cut trees to survive!
-- portable chairs? Or regular chairs? (0.4.0: camp chair)
-- Disturbed sleep debuff - shouldn't need to sleep alone, you're a nomad! (0.4.0: gone for Rough Living)
 - Cold/heat tolerance?
 - Had to carry jobs from campfires, manager spot (can be saved!), crafting spot, etc.
 - Turn off alerts from other colony?
 - Ignore work speed penalties for outside?
 - should be able to research at crafting spot. Or have a "research spot" that can only get to the first level of research?
 - tents should be MIXED leather, it's hard to get them in single flavors at the beginning.
+- Oh what about having them automatically carry anything that can deteriorate? And make it a characteristic trait, like food, apparel, etc?
 
 ## Open questions
 
