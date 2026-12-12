@@ -216,6 +216,7 @@ stretches instead of building one base. Low-tech, no electricity required.
 - Had to carry jobs from campfires, manager spot (can be saved!), crafting spot, etc.
 - Turn off alerts from other colony?
 - Ignore work speed penalties for outside?
+- should be able to research at crafting spot. Or have a "research spot" that can only get to the first level of research?
 
 ## Open questions
 
