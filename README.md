@@ -8,11 +8,20 @@ Tools for nomadic colonies: carry more, eat on the road, and (with Ideology) liv
 | Hand cart | 80 wood logs | Crafting spot | Puller's mass capacity ×5 |
 | Salted meat (×16) | 0.625 nutrition of raw meat | Campfire (needs Pemmican research) | Meat-only pemmican: same nutrition, taste and 70-day shelf life |
 | Camp chair | 23 wood logs + 10 leather (any) | Architect → Furniture (no research) | Comfort 0.6, weighs 2.5 kg: half a dining chair's wood and weight |
+| Travel chest | 20 wood | Architect → Furniture (no research) | A portable shelf: 2x1, 3 stacks per tile, contents never deteriorate even outdoors, 4.5 kg |
 | Travel totem | 25 wood, stone or leather | Crafting spot or sculptor's table (Artistic skill, no research) | Portable art: half a small sculpture's beauty and cost, 1.5 kg |
 
 No research needed for the backpack or cart. Both go in a new "pack" apparel slot, so a pawn
 uses one or the other. For scale: a human carries 35 kg, so a backpack gives 52.5 kg
 and a cart 175 kg. A horse carries 84 kg.
+
+## Zero-house storage: the travel chest
+
+Items left outside deteriorate. The travel chest is a vanilla shelf made nomadic: no research,
+wood only, 4.5 kg, and it stores exactly like a shelf (6 stacks, nothing inside deteriorates,
+even outdoors). To move camp, uninstall the chests: their contents stay on the ground (storage in
+RimWorld holds items on its tiles, not inside it), so the packed chest and each item show up
+separately in the caravan dialog and every kilogram is counted once.
 
 ## Patchleather at the crafting spot
 

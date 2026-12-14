@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!--
+    TRAVEL CHEST
+    A portable shelf: zero-house storage for nomad camps.
+
+    It inherits vanilla's StorageShelfBase (Core: Defs/ThingDefs_Buildings/Buildings_Furniture.xml),
+    so it stores exactly like a vanilla shelf:
+      - 3 stacks per tile (2x1 = 6 stacks),
+      - stored items never deteriorate, even outdoors (preventDeteriorationOnTop),
+      - stored items don't affect beauty,
+      - same allowed items (no chunks, plants, buildings, large corpses) and same defaults.
+    Cost and toughness match the vanilla shelf (20 stuff, 500 work, 100 HP).
+
+    Differences from the vanilla shelf:
+      - no research needed (vanilla shelves need Complex furniture),
+      - wood only (Woody stuff; vanilla also allows metal and stone),
+      - 4.5 kg (10 lb) instead of 8 kg,
+      - looks like a rustic wooden box.
+
+    Moving it: uninstall it like any furniture. Its contents stay on the ground (storage in
+    RimWorld never "contains" items; they sit on its tiles), and the packed chest is a 4.5 kg
+    item you can pick in the caravan dialog. Every item's mass is counted exactly once.
+  -->
+  <ThingDef ParentName="StorageShelfBase">
+    <defName>Nomads_TravelChest</defName>
+    <label>travel chest</label>
+    <description>A rough wooden chest that packs up for the road. Items stored inside will never deteriorate, even outdoors, and don't affect the beauty of their surroundings. Holds three stacks per tile.\n\nSince chest space is limited, it cannot hold chunks, buildings, plants and large corpses.</description>
+    <graphicData>
+      <texPath>Things/Building/Nomads/TravelChest</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(2,1)</drawSize>
+    </graphicData>
+    <techLevel>Neolithic</techLevel>
+    <stuffCategories Inherit="False">
+      <li>Woody</li>
+    </stuffCategories>
+    <costStuffCount>20</costStuffCount>
+    <researchPrerequisites Inherit="False" />
+    <statBases>
+      <MaxHitPoints>100</MaxHitPoints>
+      <Mass>4.5</Mass>
+      <WorkToBuild>500</WorkToBuild>
+      <StyleDominance MayRequire="Ludeon.RimWorld.Ideology">5</StyleDominance>
+    </statBases>
+    <size>(2,1)</size>
+    <uiOrder>2049</uiOrder>
+  </ThingDef>
+
+</Defs>

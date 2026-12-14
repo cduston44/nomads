@@ -1,0 +1,307 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 5ec5dc4..f76678b 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,5 +1,10 @@
+ # Changelog
+ 
++## 0.8.0 — 2026-12-13
++
++- New: **travel chest**, a portable shelf for camps without houses. 2x1, 20 wood, no research,
++  4.5 kg. Stores 3 stacks per tile; stored items never deteriorate, even outdoors.
++
+ ## 0.7.0 — 2026-12-12
+ 
+ - Wanderer meme: new games start with **Pemmican** researched (instead of Tree Connection's
+diff --git a/Defs/ThingDefs/Nomads_Storage.xml b/Defs/ThingDefs/Nomads_Storage.xml
+new file mode 100644
+index 0000000..93e0694
+--- /dev/null
++++ b/Defs/ThingDefs/Nomads_Storage.xml
+@@ -0,0 +1,51 @@
++<?xml version="1.0" encoding="utf-8"?>
++<Defs>
++
++  <!--
++    TRAVEL CHEST
++    A portable shelf: zero-house storage for nomad camps.
++
++    It inherits vanilla's StorageShelfBase (Core: Defs/ThingDefs_Buildings/Buildings_Furniture.xml),
++    so it stores exactly like a vanilla shelf:
++      - 3 stacks per tile (2x1 = 6 stacks),
++      - stored items never deteriorate, even outdoors (preventDeteriorationOnTop),
++      - stored items don't affect beauty,
++      - same allowed items (no chunks, plants, buildings, large corpses) and same defaults.
++    Cost and toughness match the vanilla shelf (20 stuff, 500 work, 100 HP).
++
++    Differences from the vanilla shelf:
++      - no research needed (vanilla shelves need Complex furniture),
++      - wood only (Woody stuff; vanilla also allows metal and stone),
++      - 4.5 kg (10 lb) instead of 8 kg,
++      - looks like a rustic wooden box.
++
++    Moving it: uninstall it like any furniture. Its contents stay on the ground (storage in
++    RimWorld never "contains" items; they sit on its tiles), and the packed chest is a 4.5 kg
++    item you can pick in the caravan dialog. Every item's mass is counted exactly once.
++  -->
++  <ThingDef ParentName="StorageShelfBase">
++    <defName>Nomads_TravelChest</defName>
++    <label>travel chest</label>
++    <description>A rough wooden chest that packs up for the road. Items stored inside will never deteriorate, even outdoors, and don't affect the beauty of their surroundings. Holds three stacks per tile.\n\nSince chest space is limited, it cannot hold chunks, buildings, plants and large corpses.</description>
++    <graphicData>
++      <texPath>Things/Building/Nomads/TravelChest</texPath>
++      <graphicClass>Graphic_Multi</graphicClass>
++      <drawSize>(2,1)</drawSize>
++    </graphicData>
++    <techLevel>Neolithic</techLevel>
++    <stuffCategories Inherit="False">
++      <li>Woody</li>
++    </stuffCategories>
++    <costStuffCount>20</costStuffCount>
++    <researchPrerequisites Inherit="False" />
++    <statBases>
++      <MaxHitPoints>100</MaxHitPoints>
++      <Mass>4.5</Mass>
++      <WorkToBuild>500</WorkToBuild>
++      <StyleDominance MayRequire="Ludeon.RimWorld.Ideology">5</StyleDominance>
++    </statBases>
++    <size>(2,1)</size>
++    <uiOrder>2049</uiOrder>
++  </ThingDef>
++
++</Defs>
+diff --git a/NOTES.md b/NOTES.md
+index a08d789..cbcb750 100644
+--- a/NOTES.md
++++ b/NOTES.md
+@@ -148,6 +148,17 @@ stretches instead of building one base. Low-tech, no electricity required.
+ - **Wanderer `startingResearchProjects`: Pemmican.** Same field Tree Connection uses for
+   TreeSowing; only applies to new games.
+ 
++- **Travel chest = vanilla StorageShelfBase, made nomadic** (2026-12-13, v0.8.0). From Core
++  `Buildings_Furniture.xml`: ShelfBase gives `preventDeteriorationOnTop`, `maxItemsInCell` 3,
++  ignore stored beauty, ITab_Storage, research ComplexFurniture; StorageShelfBase gives
++  Building_Storage + the shelf storage filters. We inherit StorageShelfBase, clear the research
++  (`<researchPrerequisites Inherit="False" />`), restrict stuff to Woody, and match the vanilla
++  Shelf (20 stuff, 500 work, 100 HP) except Mass 4.5 (shelf: 8). Leather straps: "any leather"
++  can't be a fixed cost, only a specific leather; option is 2 patchleather in costList.
++  Caravans: uninstalling storage leaves contents on the ground, so no double-counting is
++  possible. Auto-selecting chests in the caravan dialog / travelling with contents inside =
++  the future pack-and-unpack camp system.
++
+ ## Test log
+ 
+ ### 2026-12-01: Living off the land, butchering (v0.4.0 code)
+@@ -179,6 +190,10 @@ stretches instead of building one base. Low-tech, no electricity required.
+ 
+ ## Next up
+ 
++- [ ] Test 0.8.0: travel chest buildable from wood with no research; holds 6 stacks; an outdoor
++      item's deterioration stops once it's in the chest; uninstall → contents stay, chest shows
++      as a 4.5 kg item in the caravan dialog. Check the east/west textures look right.
++
+ - [ ] Test 0.7.0: an outdoor workbench in a Wanderer colony shows Outdoors x80% and Wanderer
+       x125% in its work speed tooltip (temperature penalty still there when relevant); a new
+       Wanderer game starts with Pemmican researched and salted meat available.
+@@ -220,6 +235,14 @@ stretches instead of building one base. Low-tech, no electricity required.
+ 
+ ## Ideas backlog
+ 
++- **Container cart ("permanently packed")** (2026-12-13 discussion). A 2x2 cart that truly
++  holds its contents and travels as one load (Harfoot-style). Hard parts: (1) items inside a
++  container are invisible to colonists' jobs, so it needs an unload-what's-needed behavior or
++  job patches; (2) mass must be cart + contents in the caravan dialog and on the world map,
++  without double counting; (3) the caravan dialog must show it as one entry. Core of the future
++  pack-and-unpack camp system. Smaller first step if uninstalling chests feels tedious: a button
++  that ticks a chest + everything stored on it in the caravan dialog.
++
+ - **Curing / salting station.** Salted meat exists now (campfire recipe). A dedicated,
+   packable workstation could come later; the recipe would just gain a second `recipeUsers` entry.
+ - **Foraging plants.** New wild harvestable plants added to biomes. Pure XML.
+diff --git a/README.md b/README.md
+index 5daa527..2bb9ec8 100644
+--- a/README.md
++++ b/README.md
+@@ -8,12 +8,21 @@ Tools for nomadic colonies: carry more, eat on the road, and (with Ideology) liv
+ | Hand cart | 80 wood logs | Crafting spot | Puller's mass capacity ×5 |
+ | Salted meat (×16) | 0.625 nutrition of raw meat | Campfire (needs Pemmican research) | Meat-only pemmican: same nutrition, taste and 70-day shelf life |
+ | Camp chair | 23 wood logs + 10 leather (any) | Architect → Furniture (no research) | Comfort 0.6, weighs 2.5 kg: half a dining chair's wood and weight |
++| Travel chest | 20 wood | Architect → Furniture (no research) | A portable shelf: 2x1, 3 stacks per tile, contents never deteriorate even outdoors, 4.5 kg |
+ | Travel totem | 25 wood, stone or leather | Crafting spot or sculptor's table (Artistic skill, no research) | Portable art: half a small sculpture's beauty and cost, 1.5 kg |
+ 
+ No research needed for the backpack or cart. Both go in a new "pack" apparel slot, so a pawn
+ uses one or the other. For scale: a human carries 35 kg, so a backpack gives 52.5 kg
+ and a cart 175 kg. A horse carries 84 kg.
+ 
++## Zero-house storage: the travel chest
++
++Items left outside deteriorate. The travel chest is a vanilla shelf made nomadic: no research,
++wood only, 4.5 kg, and it stores exactly like a shelf (6 stacks, nothing inside deteriorates,
++even outdoors). To move camp, uninstall the chests: their contents stay on the ground (storage in
++RimWorld holds items on its tiles, not inside it), so the packed chest and each item show up
++separately in the caravan dialog and every kilogram is counted once.
++
+ ## Patchleather at the crafting spot
+ 
+ Vanilla can sew any mix of leathers into **patchleather** (50 in, 50 out), but only at a
+diff --git a/Textures/Things/Building/Nomads/TravelChest_east.png b/Textures/Things/Building/Nomads/TravelChest_east.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..b34f5de728a1450d1330211da0d18bd4f01279b1
+GIT binary patch
+literal 1949
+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
+
+literal 0
+HcmV?d00001
+
+diff --git a/Textures/Things/Building/Nomads/TravelChest_north.png b/Textures/Things/Building/Nomads/TravelChest_north.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..3eed5eef2f22fa7a68cfe7c7206928390ea4c29c
+GIT binary patch
+literal 2189
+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
+P00000NkvXXu0mjf1rsHg
+
+literal 0
+HcmV?d00001
+
+diff --git a/Textures/Things/Building/Nomads/TravelChest_south.png b/Textures/Things/Building/Nomads/TravelChest_south.png
+new file mode 100644
+index 0000000000000000000000000000000000000000..3866e1be9e78774eee19547b6549b5c9695f05e5
+GIT binary patch
+literal 2735
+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
+
+literal 0
+HcmV?d00001
+

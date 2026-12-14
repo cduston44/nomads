@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0 — 2026-12-13
+
+- New: **travel chest**, a portable shelf for camps without houses. 2x1, 20 wood, no research,
+  4.5 kg. Stores 3 stacks per tile; stored items never deteriorate, even outdoors.
+
 ## 0.7.0 — 2026-12-12
 
 - Wanderer meme: new games start with **Pemmican** researched (instead of Tree Connection's

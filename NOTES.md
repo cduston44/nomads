@@ -148,6 +148,17 @@ stretches instead of building one base. Low-tech, no electricity required.
 - **Wanderer `startingResearchProjects`: Pemmican.** Same field Tree Connection uses for
   TreeSowing; only applies to new games.
 
+- **Travel chest = vanilla StorageShelfBase, made nomadic** (2026-12-13, v0.8.0). From Core
+  `Buildings_Furniture.xml`: ShelfBase gives `preventDeteriorationOnTop`, `maxItemsInCell` 3,
+  ignore stored beauty, ITab_Storage, research ComplexFurniture; StorageShelfBase gives
+  Building_Storage + the shelf storage filters. We inherit StorageShelfBase, clear the research
+  (`<researchPrerequisites Inherit="False" />`), restrict stuff to Woody, and match the vanilla
+  Shelf (20 stuff, 500 work, 100 HP) except Mass 4.5 (shelf: 8). Leather straps: "any leather"
+  can't be a fixed cost, only a specific leather; option is 2 patchleather in costList.
+  Caravans: uninstalling storage leaves contents on the ground, so no double-counting is
+  possible. Auto-selecting chests in the caravan dialog / travelling with contents inside =
+  the future pack-and-unpack camp system.
+
 ## Test log
 
 ### 2026-12-01: Living off the land, butchering (v0.4.0 code)
@@ -178,6 +189,10 @@ stretches instead of building one base. Low-tech, no electricity required.
   `-c Release -p:...` needs the space and dash.
 
 ## Next up
+
+- [ ] Test 0.8.0: travel chest buildable from wood with no research; holds 6 stacks; an outdoor
+      item's deterioration stops once it's in the chest; uninstall → contents stay, chest shows
+      as a 4.5 kg item in the caravan dialog. Check the east/west textures look right.
 
 - [ ] Test 0.7.0: an outdoor workbench in a Wanderer colony shows Outdoors x80% and Wanderer
       x125% in its work speed tooltip (temperature penalty still there when relevant); a new
@@ -219,6 +234,14 @@ stretches instead of building one base. Low-tech, no electricity required.
       (cotton or leather, enough wood, crafting time). Adjust costs if needed.
 
 ## Ideas backlog
+
+- **Container cart ("permanently packed")** (2026-12-13 discussion). A 2x2 cart that truly
+  holds its contents and travels as one load (Harfoot-style). Hard parts: (1) items inside a
+  container are invisible to colonists' jobs, so it needs an unload-what's-needed behavior or
+  job patches; (2) mass must be cart + contents in the caravan dialog and on the world map,
+  without double counting; (3) the caravan dialog must show it as one entry. Core of the future
+  pack-and-unpack camp system. Smaller first step if uninstalling chests feels tedious: a button
+  that ticks a chest + everything stored on it in the caravan dialog.
 
 - **Curing / salting station.** Salted meat exists now (campfire recipe). A dedicated,
   packable workstation could come later; the recipe would just gain a second `recipeUsers` entry.
